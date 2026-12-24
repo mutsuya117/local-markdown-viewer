@@ -39,6 +39,10 @@
     "message": "Unpin (open on hover)",
     "description": "Unpin floating sidebar"
   },
+  "tocResize": {
+    "message": "Drag to resize, double-click to reset auto width",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
   "ctxCopy": {
     "message": "Copy",
     "description": "Context menu: copy selected text"
@@ -230,6 +234,14 @@
   "changelogTitle": {
     "message": "Changelog",
     "description": "Changelog section title"
+  },
+  "changelog_1_5_0_a": {
+    "message": "The TOC panel now sizes itself automatically from the headings and indentation, wraps long titles, and no longer shows a horizontal scrollbar",
+    "description": "v1.5.0 change 1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "On desktop landscape screens the right edge of the TOC panel can be dragged to resize (both docked and floating modes); the width is persisted globally, and double-clicking the edge restores auto width",
+    "description": "v1.5.0 change 2"
   },
   "changelog_1_4_1_a": {
     "message": "Floating hover mode now opens when the pointer reaches the left edge on desktop landscape screens; removed the parenthetical hint from the Floating on hover menu label",

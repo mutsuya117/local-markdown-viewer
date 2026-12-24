@@ -39,6 +39,10 @@
     "message": "取消固定（悬停展开）",
     "description": "取消固定悬浮目录"
   },
+  "tocResize": {
+    "message": "拖动调整宽度，双击恢复自动宽度",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
   "ctxCopy": {
     "message": "复制",
     "description": "右键菜单：复制所选文字"
@@ -230,6 +234,14 @@
   "changelogTitle": {
     "message": "更新历史",
     "description": "更新历史部分的标题"
+  },
+  "changelog_1_5_0_a": {
+    "message": "目录面板自动调节宽度：按目录内容与缩进自适应，过长标题自动换行，不再出现横向滚动条",
+    "description": "v1.5.0更改1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "桌面横版下可拖动目录面板右侧边缘自由调整宽度（停靠与悬浮模式均支持），宽度全局持久保存，双击边缘可恢复自动宽度",
+    "description": "v1.5.0更改2"
   },
   "changelog_1_4_1_a": {
     "message": "悬浮跟随模式支持左侧边缘触发展开：桌面横版下鼠标移动到屏幕左侧即可展开目录；右键子菜单「悬浮跟随」文案移除括号说明",

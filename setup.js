@@ -12,6 +12,11 @@ function setI18nText(elementId, messageName) {
 // version, date は固定値、items は _locales のi18nメッセージキー
 const CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '2026-12-24',
+    items: ['changelog_1_5_0_a', 'changelog_1_5_0_b']
+  },
+  {
     version: '1.4.1',
     date: '2026-12-24',
     items: ['changelog_1_4_1_a']

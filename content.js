@@ -651,7 +651,8 @@
       float: msg('tocFloat', '悬浮显示目录'),
       dock: msg('tocDock', '停靠回侧栏'),
       pin: msg('tocPin', '固定展开悬浮目录'),
-      unpin: msg('tocUnpin', '取消固定（悬停展开）')
+      unpin: msg('tocUnpin', '取消固定（悬停展开）'),
+      resize: msg('tocResize', '拖动调整宽度，双击恢复自动宽度')
     };
 
     // 折りたたみ状態をlocalStorageから復元（グローバル記憶）
@@ -729,7 +730,8 @@
       `data-label-float="${escapeHtml(labels.float)}"`,
       `data-label-dock="${escapeHtml(labels.dock)}"`,
       `data-label-pin="${escapeHtml(labels.pin)}"`,
-      `data-label-unpin="${escapeHtml(labels.unpin)}"`
+      `data-label-unpin="${escapeHtml(labels.unpin)}"`,
+      `data-label-resize="${escapeHtml(labels.resize)}"`
     ].join(' ');
 
     const tocTitle = escapeHtml(msg('toc', '目录'));
@@ -1261,7 +1263,7 @@
       width: 280px;
       height: 100vh;
       overflow-y: auto;
-      overflow-x: auto;
+      overflow-x: hidden;
       background-color: #f6f8fa;
       border-right: 1px solid #d0d7de;
       padding: 20px;
@@ -1271,17 +1273,28 @@
       position: fixed;
       left: 280px;
       top: 0;
-      width: 4px;
+      width: 8px;
+      margin-left: -4px;
       height: 100vh;
       background-color: transparent;
       cursor: col-resize;
-      z-index: 1000;
+      z-index: 1350;
       transition: background-color 0.2s;
     }
-    .resize-handle:hover {
+    .resize-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 2px;
+      background-color: transparent;
+      transition: background-color 0.2s;
+    }
+    .resize-handle:hover::after {
       background-color: #0969da;
     }
-    .resize-handle.dragging {
+    .resize-handle.dragging::after {
       background-color: #0969da;
     }
     .main-content {
@@ -1325,7 +1338,9 @@
       display: block;
       padding: 4px 8px;
       border-radius: 3px;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .toc-list a:hover {
       text-decoration: underline;
@@ -1454,7 +1469,7 @@
       transform: translateX(0);
       visibility: visible;
     }
-    body[data-sidebar-mode="floating"] .resize-handle {
+    body[data-sidebar-mode="floating"]:not(.floating-open) .resize-handle {
       display: none;
     }
     /* 目录唤出按钮：鼠标靠近左上角一定距离时显示，移开自动隐藏 */
@@ -1794,8 +1809,8 @@
       background-color: #21262d;
       color: #c9d1d9;
     }
-    body[data-theme="dark"] .resize-handle:hover,
-    body[data-theme="dark"] .resize-handle.dragging {
+    body[data-theme="dark"] .resize-handle:hover::after,
+    body[data-theme="dark"] .resize-handle.dragging::after {
       background-color: #58a6ff;
     }
     body[data-theme="dark"] .hljs {
@@ -2034,7 +2049,11 @@
         const MODES = ['docked', 'floating', 'collapsed'];
         const MIN_WIDTH = 150;
         const MAX_WIDTH = 600;
+        const AUTO_MIN_WIDTH = 200;
+        const AUTO_MAX_WIDTH = 560;
 
+        let widthMode = readStorage('markdown-sidebar-width-mode', 'auto');
+        if (widthMode !== 'manual' && widthMode !== 'auto') widthMode = 'auto';
         let width = parseInt(readStorage('markdown-sidebar-width', '280'), 10);
         if (isNaN(width) || width < MIN_WIDTH || width > MAX_WIDTH) width = 280;
 
@@ -2055,7 +2074,8 @@
           float: labelSource.dataset.labelFloat || 'Float',
           dock: labelSource.dataset.labelDock || 'Dock',
           pin: labelSource.dataset.labelPin || 'Pin',
-          unpin: labelSource.dataset.labelUnpin || 'Unpin'
+          unpin: labelSource.dataset.labelUnpin || 'Unpin',
+          resize: labelSource.dataset.labelResize || 'Drag to resize, double-click to reset'
         };
 
         const floatBtn = tocNav.querySelector('.toc-float-btn');
@@ -2063,9 +2083,61 @@
         const collapseBtn = tocNav.querySelector('.toc-collapse-btn');
         const titleEl = tocNav.querySelector('.toc-title');
 
-        const getClampedWidth = function() {
+        const clampWidth = function(value) {
           const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
-          return Math.max(MIN_WIDTH, Math.min(width, MAX_WIDTH, maxByViewport));
+          return Math.max(MIN_WIDTH, Math.min(value, MAX_WIDTH, maxByViewport));
+        };
+        const getLinkIndent = function(link) {
+          let indent = 0;
+          let item = link.closest('.toc-item');
+          while (item && item !== tocNav) {
+            const marginLeft = parseFloat(item.style.marginLeft);
+            if (!isNaN(marginLeft)) indent += marginLeft;
+            const parentList = item.parentElement;
+            if (parentList && parentList.classList && parentList.classList.contains('toc-sublist')) {
+              const paddingLeft = parseFloat(getComputedStyle(parentList).paddingLeft);
+              if (!isNaN(paddingLeft)) indent += paddingLeft;
+            }
+            item = parentList ? parentList.closest('.toc-item') : null;
+          }
+          return indent;
+        };
+        const computeAutoWidth = function() {
+          const links = tocNav.querySelectorAll('.toc-list a');
+          if (!links.length) return 280;
+          const linkStyle = getComputedStyle(links[0]);
+          const measurer = document.createElement('span');
+          measurer.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap;pointer-events:none;';
+          measurer.style.fontFamily = linkStyle.fontFamily;
+          measurer.style.fontSize = linkStyle.fontSize;
+          measurer.style.fontWeight = linkStyle.fontWeight;
+          measurer.style.letterSpacing = linkStyle.letterSpacing;
+          document.body.appendChild(measurer);
+          let required = 0;
+          links.forEach(function(link) {
+            measurer.textContent = link.textContent || '';
+            const textWidth = measurer.getBoundingClientRect().width;
+            const rowWidth = getLinkIndent(link) + 22 + 12 + textWidth;
+            if (rowWidth > required) required = rowWidth;
+          });
+          const titleElForMeasure = tocNav.querySelector('.toc-title');
+          if (titleElForMeasure) {
+            const titleStyle = getComputedStyle(titleElForMeasure);
+            measurer.style.fontFamily = titleStyle.fontFamily;
+            measurer.style.fontSize = titleStyle.fontSize;
+            measurer.style.fontWeight = titleStyle.fontWeight;
+            measurer.style.letterSpacing = titleStyle.letterSpacing;
+            measurer.textContent = titleElForMeasure.textContent || '';
+            const headerWidth = measurer.getBoundingClientRect().width + 98;
+            if (headerWidth > required) required = headerWidth;
+          }
+          document.body.removeChild(measurer);
+          const total = required + 60 + 8;
+          return Math.max(AUTO_MIN_WIDTH, Math.min(AUTO_MAX_WIDTH, Math.ceil(total)));
+        };
+        const getClampedWidth = function() {
+          const desired = widthMode === 'manual' ? width : computeAutoWidth();
+          return clampWidth(desired);
         };
 
         const updateButtons = function() {
@@ -2105,16 +2177,17 @@
           sidebarEl.style.transform = '';
           sidebarEl.style.visibility = '';
           sidebarEl.style.pointerEvents = '';
+          if (handleEl) {
+            handleEl.style.left = clamped + 'px';
+            handleEl.style.display = (narrow || mode === 'collapsed') ? 'none' : '';
+            handleEl.title = labels.resize;
+            handleEl.setAttribute('aria-label', labels.resize);
+          }
 
           if (mode === 'docked' && !narrow) {
-            if (handleEl) {
-              handleEl.style.display = '';
-              handleEl.style.left = clamped + 'px';
-            }
             mainEl.style.marginLeft = clamped + 'px';
             mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
           } else {
-            if (handleEl) handleEl.style.display = 'none';
             mainEl.style.marginLeft = '0px';
             mainEl.style.maxWidth = '100%';
           }
@@ -2136,16 +2209,17 @@
         };
 
         let closeTimer = null;
+        let isResizing = false;
         const openFloating = function() {
           if (mode !== 'floating' || pinned) return;
           floatingOpen = true;
           document.body.classList.add('floating-open');
         };
         const scheduleCloseFloating = function() {
-          if (mode !== 'floating' || pinned) return;
+          if (mode !== 'floating' || pinned || isResizing) return;
           clearTimeout(closeTimer);
           closeTimer = setTimeout(function() {
-            if (mode !== 'floating' || pinned) return;
+            if (mode !== 'floating' || pinned || isResizing) return;
             floatingOpen = false;
             document.body.classList.remove('floating-open');
             hideLauncherIfPointerAway();
@@ -2375,41 +2449,62 @@
           }
         });
 
-        // サイドバー幅のリサイズ（ドッキング時のみ）
+        // サイドバー幅のリサイズ（ドッキング・フローティング表示中に右端をドラッグ）
         if (handleEl) {
-          let isResizing = false;
-          let startX = 0;
-          let startWidth = 0;
+          let resizeStartX = 0;
+          let resizeStartWidth = 0;
+          let resizeMoved = false;
+          const canResizeNow = function() {
+            if (window.innerWidth <= 1024) return false;
+            return mode === 'docked' || (mode === 'floating' && (pinned || floatingOpen));
+          };
+          handleEl.addEventListener('mouseenter', function() {
+            if (mode === 'floating' && !pinned) clearTimeout(closeTimer);
+          });
+          handleEl.addEventListener('mouseleave', function() {
+            if (mode === 'floating' && !pinned && !isResizing) scheduleCloseFloating();
+          });
           handleEl.addEventListener('mousedown', function(e) {
-            if (mode !== 'docked') return;
+            if (!canResizeNow()) return;
             isResizing = true;
-            startX = e.clientX;
-            startWidth = sidebarEl.offsetWidth;
+            resizeMoved = false;
+            resizeStartX = e.clientX;
+            resizeStartWidth = sidebarEl.offsetWidth;
             handleEl.classList.add('dragging');
             document.body.style.cursor = 'col-resize';
             document.body.style.userSelect = 'none';
+            if (mode === 'floating') clearTimeout(closeTimer);
             e.preventDefault();
           });
           document.addEventListener('mousemove', function(e) {
             if (!isResizing) return;
-            const deltaX = e.clientX - startX;
-            const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
-            width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, startWidth + deltaX, maxByViewport));
-            const clamped = getClampedWidth();
-            sidebarEl.style.width = clamped + 'px';
-            handleEl.style.left = clamped + 'px';
-            mainEl.style.marginLeft = clamped + 'px';
-            mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
+            const deltaX = e.clientX - resizeStartX;
+            if (Math.abs(deltaX) > 0) resizeMoved = true;
+            if (resizeMoved) {
+              widthMode = 'manual';
+              width = Math.round(clampWidth(resizeStartWidth + deltaX));
+              applyLayout();
+            }
             e.preventDefault();
           });
           document.addEventListener('mouseup', function() {
-            if (isResizing) {
-              isResizing = false;
-              handleEl.classList.remove('dragging');
-              document.body.style.cursor = '';
-              document.body.style.userSelect = '';
+            if (!isResizing) return;
+            isResizing = false;
+            handleEl.classList.remove('dragging');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            if (resizeMoved) {
+              writeStorage('markdown-sidebar-width-mode', 'manual');
               writeStorage('markdown-sidebar-width', String(width));
             }
+          });
+          handleEl.addEventListener('dblclick', function(e) {
+            if (!canResizeNow()) return;
+            e.preventDefault();
+            widthMode = 'auto';
+            writeStorage('markdown-sidebar-width-mode', 'auto');
+            writeStorage('markdown-sidebar-width', String(getClampedWidth()));
+            applyLayout();
           });
         }
 
@@ -2779,12 +2874,13 @@
   // TOC付きHTMLを生成
   const result = generateTOC(htmlContent);
 
-  // localStorageから保存されたサイドバー幅を取得（デフォルト: 280px）
-  // セキュリティ: 数値検証と範囲チェック（150-600px）
-  const savedSidebarWidth = localStorage.getItem('markdown-sidebar-width') || '280';
-  let sidebarWidth = parseInt(savedSidebarWidth, 10);
-  if (isNaN(sidebarWidth) || sidebarWidth < 150 || sidebarWidth > 600) {
-    sidebarWidth = 280; // 不正な値の場合はデフォルトに戻す
+  // サイドバー幅：手動調整時のみ保存値を使用（未調整時は実行時に内容へ自動フィット）
+  let sidebarWidth = 280;
+  if (localStorage.getItem('markdown-sidebar-width-mode') === 'manual') {
+    const savedSidebarWidth = parseInt(localStorage.getItem('markdown-sidebar-width') || '280', 10);
+    if (!isNaN(savedSidebarWidth) && savedSidebarWidth >= 150 && savedSidebarWidth <= 600) {
+      sidebarWidth = savedSidebarWidth;
+    }
   }
 
   // localStorageから保存されたダークモード設定を取得（デフォルト: light）
@@ -3072,7 +3168,7 @@
       width: ${sidebarWidth}px;
       height: 100vh;
       overflow-y: auto;
-      overflow-x: auto;
+      overflow-x: hidden;
       background-color: #f6f8fa;
       border-right: 1px solid #d0d7de;
       padding: 20px;
@@ -3082,17 +3178,28 @@
       position: fixed;
       left: ${sidebarWidth}px;
       top: 0;
-      width: 4px;
+      width: 8px;
+      margin-left: -4px;
       height: 100vh;
       background-color: transparent;
       cursor: col-resize;
-      z-index: 1000;
+      z-index: 1350;
       transition: background-color 0.2s;
     }
-    .resize-handle:hover {
+    .resize-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 2px;
+      background-color: transparent;
+      transition: background-color 0.2s;
+    }
+    .resize-handle:hover::after {
       background-color: #0969da;
     }
-    .resize-handle.dragging {
+    .resize-handle.dragging::after {
       background-color: #0969da;
     }
     .main-content {
@@ -3136,7 +3243,9 @@
       display: block;
       padding: 4px 8px;
       border-radius: 3px;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .toc-list a:hover {
       text-decoration: underline;
@@ -3265,7 +3374,7 @@
       transform: translateX(0);
       visibility: visible;
     }
-    body[data-sidebar-mode="floating"] .resize-handle {
+    body[data-sidebar-mode="floating"]:not(.floating-open) .resize-handle {
       display: none;
     }
     /* 目录唤出按钮：鼠标靠近左上角一定距离时显示，移开自动隐藏 */
@@ -3707,8 +3816,8 @@
       background-color: rgba(88, 166, 255, 0.1);
       color: #8b949e;
     }
-    body[data-theme="dark"] .resize-handle:hover,
-    body[data-theme="dark"] .resize-handle.dragging {
+    body[data-theme="dark"] .resize-handle:hover::after,
+    body[data-theme="dark"] .resize-handle.dragging::after {
       background-color: #58a6ff;
     }
     /* ダークモード用のシンタックスハイライト（GitHub Dark風） */
@@ -3950,7 +4059,11 @@
     const MODES = ['docked', 'floating', 'collapsed'];
     const MIN_WIDTH = 150;
     const MAX_WIDTH = 600;
+    const AUTO_MIN_WIDTH = 200;
+    const AUTO_MAX_WIDTH = 560;
 
+    let widthMode = readStorage('markdown-sidebar-width-mode', 'auto');
+    if (widthMode !== 'manual' && widthMode !== 'auto') widthMode = 'auto';
     let width = parseInt(readStorage('markdown-sidebar-width', '280'), 10);
     if (isNaN(width) || width < MIN_WIDTH || width > MAX_WIDTH) width = 280;
 
@@ -3971,7 +4084,8 @@
       float: labelSource.dataset.labelFloat || 'Float',
       dock: labelSource.dataset.labelDock || 'Dock',
       pin: labelSource.dataset.labelPin || 'Pin',
-      unpin: labelSource.dataset.labelUnpin || 'Unpin'
+      unpin: labelSource.dataset.labelUnpin || 'Unpin',
+      resize: labelSource.dataset.labelResize || 'Drag to resize, double-click to reset'
     };
 
     const floatBtn = tocNav.querySelector('.toc-float-btn');
@@ -3979,9 +4093,61 @@
     const collapseBtn = tocNav.querySelector('.toc-collapse-btn');
     const titleEl = tocNav.querySelector('.toc-title');
 
-    const getClampedWidth = () => {
+    const clampWidth = (value) => {
       const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
-      return Math.max(MIN_WIDTH, Math.min(width, MAX_WIDTH, maxByViewport));
+      return Math.max(MIN_WIDTH, Math.min(value, MAX_WIDTH, maxByViewport));
+    };
+    const getLinkIndent = (link) => {
+      let indent = 0;
+      let item = link.closest('.toc-item');
+      while (item && item !== tocNav) {
+        const marginLeft = parseFloat(item.style.marginLeft);
+        if (!isNaN(marginLeft)) indent += marginLeft;
+        const parentList = item.parentElement;
+        if (parentList && parentList.classList && parentList.classList.contains('toc-sublist')) {
+          const paddingLeft = parseFloat(getComputedStyle(parentList).paddingLeft);
+          if (!isNaN(paddingLeft)) indent += paddingLeft;
+        }
+        item = parentList ? parentList.closest('.toc-item') : null;
+      }
+      return indent;
+    };
+    const computeAutoWidth = () => {
+      const links = tocNav.querySelectorAll('.toc-list a');
+      if (!links.length) return 280;
+      const linkStyle = getComputedStyle(links[0]);
+      const measurer = document.createElement('span');
+      measurer.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap;pointer-events:none;';
+      measurer.style.fontFamily = linkStyle.fontFamily;
+      measurer.style.fontSize = linkStyle.fontSize;
+      measurer.style.fontWeight = linkStyle.fontWeight;
+      measurer.style.letterSpacing = linkStyle.letterSpacing;
+      document.body.appendChild(measurer);
+      let required = 0;
+      links.forEach((link) => {
+        measurer.textContent = link.textContent || '';
+        const textWidth = measurer.getBoundingClientRect().width;
+        const rowWidth = getLinkIndent(link) + 22 + 12 + textWidth;
+        if (rowWidth > required) required = rowWidth;
+      });
+      const titleElForMeasure = tocNav.querySelector('.toc-title');
+      if (titleElForMeasure) {
+        const titleStyle = getComputedStyle(titleElForMeasure);
+        measurer.style.fontFamily = titleStyle.fontFamily;
+        measurer.style.fontSize = titleStyle.fontSize;
+        measurer.style.fontWeight = titleStyle.fontWeight;
+        measurer.style.letterSpacing = titleStyle.letterSpacing;
+        measurer.textContent = titleElForMeasure.textContent || '';
+        const headerWidth = measurer.getBoundingClientRect().width + 98;
+        if (headerWidth > required) required = headerWidth;
+      }
+      document.body.removeChild(measurer);
+      const total = required + 60 + 8;
+      return Math.max(AUTO_MIN_WIDTH, Math.min(AUTO_MAX_WIDTH, Math.ceil(total)));
+    };
+    const getClampedWidth = () => {
+      const desired = widthMode === 'manual' ? width : computeAutoWidth();
+      return clampWidth(desired);
     };
 
     const updateButtons = () => {
@@ -4018,16 +4184,17 @@
       sidebarEl.style.transform = '';
       sidebarEl.style.visibility = '';
       sidebarEl.style.pointerEvents = '';
+      if (handleEl) {
+        handleEl.style.left = clamped + 'px';
+        handleEl.style.display = (narrow || mode === 'collapsed') ? 'none' : '';
+        handleEl.title = labels.resize;
+        handleEl.setAttribute('aria-label', labels.resize);
+      }
 
       if (mode === 'docked' && !narrow) {
-        if (handleEl) {
-          handleEl.style.display = '';
-          handleEl.style.left = clamped + 'px';
-        }
         mainEl.style.marginLeft = clamped + 'px';
         mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
       } else {
-        if (handleEl) handleEl.style.display = 'none';
         mainEl.style.marginLeft = '0px';
         mainEl.style.maxWidth = '100%';
       }
@@ -4049,16 +4216,17 @@
     };
 
     let closeTimer = null;
+    let isResizing = false;
     const openFloating = () => {
       if (mode !== 'floating' || pinned) return;
       floatingOpen = true;
       document.body.classList.add('floating-open');
     };
     const scheduleCloseFloating = () => {
-      if (mode !== 'floating' || pinned) return;
+      if (mode !== 'floating' || pinned || isResizing) return;
       clearTimeout(closeTimer);
       closeTimer = setTimeout(() => {
-        if (mode !== 'floating' || pinned) return;
+        if (mode !== 'floating' || pinned || isResizing) return;
         floatingOpen = false;
         document.body.classList.remove('floating-open');
         hideLauncherIfPointerAway();
@@ -4289,41 +4457,62 @@
       }
     });
 
-    // サイドバー幅のリサイズ（ドッキング時のみ）
+    // サイドバー幅のリサイズ（ドッキング・フローティング表示中に右端をドラッグ）
     if (handleEl) {
-      let isResizing = false;
-      let startX = 0;
-      let startWidth = 0;
+      let resizeStartX = 0;
+      let resizeStartWidth = 0;
+      let resizeMoved = false;
+      const canResizeNow = () => {
+        if (window.innerWidth <= 1024) return false;
+        return mode === 'docked' || (mode === 'floating' && (pinned || floatingOpen));
+      };
+      handleEl.addEventListener('mouseenter', () => {
+        if (mode === 'floating' && !pinned) clearTimeout(closeTimer);
+      });
+      handleEl.addEventListener('mouseleave', () => {
+        if (mode === 'floating' && !pinned && !isResizing) scheduleCloseFloating();
+      });
       handleEl.addEventListener('mousedown', (e) => {
-        if (mode !== 'docked') return;
+        if (!canResizeNow()) return;
         isResizing = true;
-        startX = e.clientX;
-        startWidth = sidebarEl.offsetWidth;
+        resizeMoved = false;
+        resizeStartX = e.clientX;
+        resizeStartWidth = sidebarEl.offsetWidth;
         handleEl.classList.add('dragging');
         document.body.style.cursor = 'col-resize';
         document.body.style.userSelect = 'none';
+        if (mode === 'floating') clearTimeout(closeTimer);
         e.preventDefault();
       });
       document.addEventListener('mousemove', (e) => {
         if (!isResizing) return;
-        const deltaX = e.clientX - startX;
-        const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
-        width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, startWidth + deltaX, maxByViewport));
-        const clamped = getClampedWidth();
-        sidebarEl.style.width = clamped + 'px';
-        handleEl.style.left = clamped + 'px';
-        mainEl.style.marginLeft = clamped + 'px';
-        mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
+        const deltaX = e.clientX - resizeStartX;
+        if (Math.abs(deltaX) > 0) resizeMoved = true;
+        if (resizeMoved) {
+          widthMode = 'manual';
+          width = Math.round(clampWidth(resizeStartWidth + deltaX));
+          applyLayout();
+        }
         e.preventDefault();
       });
       document.addEventListener('mouseup', () => {
-        if (isResizing) {
-          isResizing = false;
-          handleEl.classList.remove('dragging');
-          document.body.style.cursor = '';
-          document.body.style.userSelect = '';
+        if (!isResizing) return;
+        isResizing = false;
+        handleEl.classList.remove('dragging');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        if (resizeMoved) {
+          writeStorage('markdown-sidebar-width-mode', 'manual');
           writeStorage('markdown-sidebar-width', String(width));
         }
+      });
+      handleEl.addEventListener('dblclick', (e) => {
+        if (!canResizeNow()) return;
+        e.preventDefault();
+        widthMode = 'auto';
+        writeStorage('markdown-sidebar-width-mode', 'auto');
+        writeStorage('markdown-sidebar-width', String(getClampedWidth()));
+        applyLayout();
       });
     }
 
