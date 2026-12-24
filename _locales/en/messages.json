@@ -11,6 +11,86 @@
     "message": "Table of Contents",
     "description": "Table of Contents title"
   },
+  "tocCollapse": {
+    "message": "Collapse table of contents",
+    "description": "Collapse sidebar button tooltip"
+  },
+  "tocExpand": {
+    "message": "Expand table of contents",
+    "description": "Launcher button tooltip"
+  },
+  "tocToggleSection": {
+    "message": "Collapse or expand this section",
+    "description": "Section toggle button tooltip"
+  },
+  "tocFloat": {
+    "message": "Float table of contents",
+    "description": "Switch to floating sidebar mode"
+  },
+  "tocDock": {
+    "message": "Dock back to sidebar",
+    "description": "Switch back to docked sidebar mode"
+  },
+  "tocPin": {
+    "message": "Pin floating table of contents open",
+    "description": "Pin floating sidebar open"
+  },
+  "tocUnpin": {
+    "message": "Unpin (open on hover)",
+    "description": "Unpin floating sidebar"
+  },
+  "tocResize": {
+    "message": "Drag to resize, double-click to reset auto width",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
+  "ctxCopy": {
+    "message": "Copy",
+    "description": "Context menu: copy selected text"
+  },
+  "ctxSelectAll": {
+    "message": "Select All",
+    "description": "Context menu: select all content"
+  },
+  "ctxShowToc": {
+    "message": "Show Table of Contents",
+    "description": "Context menu: show TOC with sub-options"
+  },
+  "ctxTocDocked": {
+    "message": "Dock to sidebar",
+    "description": "Context menu: dock TOC sidebar"
+  },
+  "ctxTocFloatingPinned": {
+    "message": "Floating (pinned)",
+    "description": "Context menu: floating TOC pinned open"
+  },
+  "ctxTocFloatingHover": {
+    "message": "Floating on hover",
+    "description": "Context menu: floating TOC opens on hover"
+  },
+  "ctxTocCollapsed": {
+    "message": "Collapse sidebar",
+    "description": "Context menu: collapse the TOC"
+  },
+  "ctxPrint": {
+    "message": "Print",
+    "description": "Context menu: print page"
+  },
+  "ctxThemeToDark": {
+    "message": "Switch to dark mode",
+    "description": "Context menu: switch to dark mode"
+  },
+  "ctxThemeToLight": {
+    "message": "Switch to light mode",
+    "description": "Context menu: switch to light mode"
+  },
+  "ctxExportHtml": {
+    "message": "Export to HTML",
+    "description": "Context menu: export as a standalone HTML file"
+  },
+  "ctxKatex": {
+    "message": "TeX math formulas",
+    "description": "Context menu: toggle KaTeX math rendering"
+  },
   "externalLink": {
     "message": "External link: ",
     "description": "Prefix shown in tooltip for external links"
@@ -154,6 +234,42 @@
   "changelogTitle": {
     "message": "Changelog",
     "description": "Changelog section title"
+  },
+  "changelog_1_5_0_a": {
+    "message": "The TOC panel now sizes itself automatically from the headings and indentation, wraps long titles, and no longer shows a horizontal scrollbar",
+    "description": "v1.5.0 change 1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "On desktop landscape screens the right edge of the TOC panel can be dragged to resize (both docked and floating modes); the width is persisted globally, and double-clicking the edge restores auto width",
+    "description": "v1.5.0 change 2"
+  },
+  "changelog_1_4_1_a": {
+    "message": "Floating hover mode now opens when the pointer reaches the left edge on desktop landscape screens; removed the parenthetical hint from the Floating on hover menu label",
+    "description": "v1.4.1 change 1"
+  },
+  "changelog_1_4_0_a": {
+    "message": "The top-right export, print, TeX math, and light/dark theme buttons are now all integrated into the custom context menu; the floating buttons are removed",
+    "description": "v1.4.0 change 1"
+  },
+  "changelog_1_4_0_b": {
+    "message": "The Show Table of Contents submenu now fades out with a delay and an invisible bridge over the gap, so it no longer disappears while the pointer moves toward it",
+    "description": "v1.4.0 change 2"
+  },
+  "changelog_1_3_0_a": {
+    "message": "Replaced the native browser context menu with a unified custom context menu, including a Show Table of Contents submenu to switch between docked, floating pinned, floating hover, and collapsed sidebar states",
+    "description": "v1.3.0 change 1"
+  },
+  "changelog_1_3_0_b": {
+    "message": "The top-left table of contents launcher now appears only when the pointer approaches the top-left corner and hides automatically when it moves away (also supported in exported HTML)",
+    "description": "v1.3.0 change 2"
+  },
+  "changelog_1_2_0_a": {
+    "message": "Table of contents can now be collapsed per section; clicking a section title collapses/expands it and jumps to the anchor",
+    "description": "v1.2.0 change 1"
+  },
+  "changelog_1_2_0_b": {
+    "message": "Sidebar supports docked / collapsed / floating modes; click the title or buttons to collapse or switch to a floating overlay, with state remembered (including exported HTML)",
+    "description": "v1.2.0 change 2"
   },
   "changelog_1_1_0_a": {
     "message": "Display YAML front matter as a GitHub-style table",

@@ -11,6 +11,86 @@
     "message": "目录",
     "description": "目录（Table of Contents）标题"
   },
+  "tocCollapse": {
+    "message": "收起目录",
+    "description": "收起侧栏按钮提示"
+  },
+  "tocExpand": {
+    "message": "展开目录",
+    "description": "唤出目录按钮提示"
+  },
+  "tocToggleSection": {
+    "message": "折叠或展开此章节",
+    "description": "章节折叠按钮提示"
+  },
+  "tocFloat": {
+    "message": "悬浮显示目录",
+    "description": "切换为悬浮目录"
+  },
+  "tocDock": {
+    "message": "停靠回侧栏",
+    "description": "切回停靠侧栏"
+  },
+  "tocPin": {
+    "message": "固定展开悬浮目录",
+    "description": "固定悬浮目录常开"
+  },
+  "tocUnpin": {
+    "message": "取消固定（悬停展开）",
+    "description": "取消固定悬浮目录"
+  },
+  "tocResize": {
+    "message": "拖动调整宽度，双击恢复自动宽度",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
+  "ctxCopy": {
+    "message": "复制",
+    "description": "右键菜单：复制所选文字"
+  },
+  "ctxSelectAll": {
+    "message": "全选",
+    "description": "右键菜单：全选正文"
+  },
+  "ctxShowToc": {
+    "message": "显示目录",
+    "description": "右键菜单：显示目录（含子选项）"
+  },
+  "ctxTocDocked": {
+    "message": "停靠侧栏",
+    "description": "右键菜单：目录停靠在左侧"
+  },
+  "ctxTocFloatingPinned": {
+    "message": "悬浮固定",
+    "description": "右键菜单：目录悬浮并固定展开"
+  },
+  "ctxTocFloatingHover": {
+    "message": "悬浮跟随",
+    "description": "右键菜单：目录悬浮，悬停时展开"
+  },
+  "ctxTocCollapsed": {
+    "message": "收起目录",
+    "description": "右键菜单：收起整个目录"
+  },
+  "ctxPrint": {
+    "message": "打印",
+    "description": "右键菜单：打印页面"
+  },
+  "ctxThemeToDark": {
+    "message": "切换深色模式",
+    "description": "右键菜单：切换到深色模式"
+  },
+  "ctxThemeToLight": {
+    "message": "切换浅色模式",
+    "description": "右键菜单：切换到浅色模式"
+  },
+  "ctxExportHtml": {
+    "message": "导出为 HTML",
+    "description": "右键菜单：导出为独立 HTML 文件"
+  },
+  "ctxKatex": {
+    "message": "TeX 数学公式",
+    "description": "右键菜单：开启或关闭 KaTeX 数学公式渲染"
+  },
   "externalLink": {
     "message": "外部链接：",
     "description": "外部链接工具提示中显示的前缀"
@@ -154,6 +234,42 @@
   "changelogTitle": {
     "message": "更新历史",
     "description": "更新历史部分的标题"
+  },
+  "changelog_1_5_0_a": {
+    "message": "目录面板自动调节宽度：按目录内容与缩进自适应，过长标题自动换行，不再出现横向滚动条",
+    "description": "v1.5.0更改1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "桌面横版下可拖动目录面板右侧边缘自由调整宽度（停靠与悬浮模式均支持），宽度全局持久保存，双击边缘可恢复自动宽度",
+    "description": "v1.5.0更改2"
+  },
+  "changelog_1_4_1_a": {
+    "message": "悬浮跟随模式支持左侧边缘触发展开：桌面横版下鼠标移动到屏幕左侧即可展开目录；右键子菜单「悬浮跟随」文案移除括号说明",
+    "description": "v1.4.1更改1"
+  },
+  "changelog_1_4_0_a": {
+    "message": "右上角的导出、打印、TeX 数学公式与明暗主题按钮全部集成到自定义右键菜单，右上角不再显示悬浮按钮",
+    "description": "v1.4.0更改1"
+  },
+  "changelog_1_4_0_b": {
+    "message": "「显示目录」子菜单增加消失延迟与透明过渡区域，鼠标移向子菜单时不再提前消失",
+    "description": "v1.4.0更改2"
+  },
+  "changelog_1_3_0_a": {
+    "message": "屏蔽浏览器原生右键菜单，改用统一风格的自定义右键菜单；内置“显示目录”子菜单，可切换停靠侧栏、悬浮固定、悬浮跟随与收起目录状态",
+    "description": "v1.3.0更改1"
+  },
+  "changelog_1_3_0_b": {
+    "message": "左上角目录唤出按钮改为鼠标靠近左上角一定距离时才显示，移开后自动隐藏（导出 HTML 同步支持）",
+    "description": "v1.3.0更改2"
+  },
+  "changelog_1_2_0_a": {
+    "message": "目录支持按章节折叠：点击章节标题可折叠/展开并跳转到对应锚点",
+    "description": "v1.2.0更改1"
+  },
+  "changelog_1_2_0_b": {
+    "message": "侧栏支持停靠/收起/悬浮三种状态，点击标题或按钮可收起目录或切换为悬浮覆盖层，状态自动记忆（导出的 HTML 同步支持）",
+    "description": "v1.2.0更改2"
   },
   "changelog_1_1_0_a": {
     "message": "支持将YAML前置元数据以GitHub风格的表格进行排版显示",
