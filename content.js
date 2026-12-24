@@ -620,6 +620,7 @@
   }
 
   // TOC（目次）を生成
+  // 見出しレベルに応じたツリー構造で出力し、項目ごとの折りたたみ・サイドバー三态に対応する
   function generateTOC(html) {
     // 注意: ここで渡されるhtmlは既にDOMPurifyでサニタイズ済み
     // DOMParserを使用してHTMLを安全にパース（画像読み込み警告を回避）
@@ -634,6 +635,36 @@
       };
     }
 
+    // i18nラベル（エクスポートHTMLでも使えるようdata属性にも埋め込む）
+    const msg = (key, fallback) => {
+      try {
+        const value = chrome.i18n.getMessage(key);
+        return value || fallback;
+      } catch (error) {
+        return fallback;
+      }
+    };
+    const labels = {
+      collapse: msg('tocCollapse', '收起目录'),
+      expand: msg('tocExpand', '展开目录'),
+      toggle: msg('tocToggleSection', '折叠/展开此章节'),
+      float: msg('tocFloat', '悬浮显示目录'),
+      dock: msg('tocDock', '停靠回侧栏'),
+      pin: msg('tocPin', '固定展开悬浮目录'),
+      unpin: msg('tocUnpin', '取消固定（悬停展开）')
+    };
+
+    // 折りたたみ状態をlocalStorageから復元（グローバル記憶）
+    let collapsedIds = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem('markdown-toc-collapsed') || '[]');
+      if (Array.isArray(saved)) {
+        collapsedIds = new Set(saved.filter(id => typeof id === 'string'));
+      }
+    } catch (error) {
+      collapsedIds = new Set();
+    }
+
     // 見出しにIDを設定
     headings.forEach((heading, index) => {
       if (!heading.id) {
@@ -641,22 +672,78 @@
       }
     });
 
-    // TOCを生成（シンプルなフラットリスト方式）
-    let tocHtml = '<nav class="toc"><h2 class="toc-title">' + chrome.i18n.getMessage('toc') + '</h2><ul class="toc-list">';
-
+    // 見出しリストをレベルに応じたツリーへ変換（スタック方式）
+    const root = { level: 0, children: [] };
+    const stack = [root];
     headings.forEach((heading) => {
-      const level = parseInt(heading.tagName.substring(1));
-      const text = heading.textContent;
-      const id = heading.id;
-      const indent = (level - 1) * 20; // レベルに応じたインデント
-
-      // XSS対策: テキストをエスケープ
-      // 注意: IDは既にDOMPurifyでサニタイズ済みのため、エスケープ不要
-      // （エスケープするとリンクが壊れる）
-      tocHtml += `<li style="margin-left: ${indent}px;"><a href="#${id}">${escapeHtml(text)}</a></li>`;
+      const level = parseInt(heading.tagName.substring(1), 10);
+      const node = {
+        level,
+        id: heading.id,
+        text: heading.textContent,
+        children: []
+      };
+      while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+        stack.pop();
+      }
+      stack[stack.length - 1].children.push(node);
+      stack.push(node);
     });
 
-    tocHtml += '</ul></nav>';
+    const renderNodes = (nodes, depth) => {
+      let listHtml = '';
+      nodes.forEach((node) => {
+        const hasChildren = node.children.length > 0;
+        const isCollapsed = hasChildren && collapsedIds.has(node.id);
+        const escapedText = escapeHtml(node.text);
+        // ルート階層は従来通りレベルに応じた左インデントを維持
+        const indent = depth === 0 ? ` style="margin-left: ${(node.level - 1) * 20}px;"` : '';
+        let rowHtml = '<div class="toc-row">';
+        if (hasChildren) {
+          rowHtml += `<button class="toc-toggle" type="button" aria-expanded="${isCollapsed ? 'false' : 'true'}" aria-label="${escapeHtml(labels.toggle)}">▾</button>`;
+        } else {
+          // 葉項目も兄弟とタイトル位置を揃えるためのスペーサー
+          rowHtml += '<span class="toc-toggle-spacer" aria-hidden="true"></span>';
+        }
+        // タイトルクリックで折りたたみ＋アンカー移動
+        rowHtml += `<a href="#${node.id}">${escapedText}</a>`;
+        rowHtml += '</div>';
+
+        let childrenHtml = '';
+        if (hasChildren) {
+          const gap = Math.max(1, node.children[0].level - node.level);
+          const paddingLeft = 16 + (gap - 1) * 20;
+          childrenHtml = `<ul class="toc-sublist" style="padding-left: ${paddingLeft}px;">${renderNodes(node.children, depth + 1)}</ul>`;
+        }
+
+        const classes = 'toc-item' + (hasChildren ? ' has-children' : '') + (isCollapsed ? ' collapsed' : '');
+        listHtml += `<li class="${classes}" data-target="${node.id}"${indent}>${rowHtml}${childrenHtml}</li>`;
+      });
+      return listHtml;
+    };
+
+    const navAttrs = [
+      `data-label-collapse="${escapeHtml(labels.collapse)}"`,
+      `data-label-expand="${escapeHtml(labels.expand)}"`,
+      `data-label-toggle="${escapeHtml(labels.toggle)}"`,
+      `data-label-float="${escapeHtml(labels.float)}"`,
+      `data-label-dock="${escapeHtml(labels.dock)}"`,
+      `data-label-pin="${escapeHtml(labels.pin)}"`,
+      `data-label-unpin="${escapeHtml(labels.unpin)}"`
+    ].join(' ');
+
+    const tocTitle = escapeHtml(msg('toc', '目录'));
+    const tocHtml = `<nav class="toc">`
+      + `<div class="toc-header" ${navAttrs}>`
+      + `<h2 class="toc-title" role="button" tabindex="0" title="${escapeHtml(labels.collapse)}">${tocTitle}</h2>`
+      + '<div class="toc-actions">'
+      + `<button class="toc-action-btn toc-float-btn" type="button" title="${escapeHtml(labels.float)}" aria-label="${escapeHtml(labels.float)}">⧉</button>`
+      + `<button class="toc-action-btn toc-pin-btn" type="button" style="display: none;" title="${escapeHtml(labels.pin)}" aria-label="${escapeHtml(labels.pin)}">📌</button>`
+      + `<button class="toc-action-btn toc-collapse-btn" type="button" title="${escapeHtml(labels.collapse)}" aria-label="${escapeHtml(labels.collapse)}">«</button>`
+      + '</div>'
+      + '</div>'
+      + `<ul class="toc-list">${renderNodes(root.children, 0)}</ul>`
+      + '</nav>';
 
     // TOCとコンテンツを別々に返す
     return {
@@ -806,7 +893,7 @@
     // セキュリティ: 既にレンダリング済みのHTMLコンテンツを使用
     // Markdownを再パースすると、数式内のXSS攻撃を防ぐのが困難になるため
     let renderedContent = document.querySelector('.markdown-body').innerHTML;
-    let tocContent = document.querySelector('.toc .toc-list').innerHTML;
+    let tocContent = document.querySelector('.sidebar .toc').innerHTML;
 
     // セキュリティ: エクスポート前に再度サニタイズ（二重防御）
     // DOMPurifyで危険なdata:スキームなどを再度チェック
@@ -866,6 +953,30 @@
 
     // ファイル名を取得（拡張子なし）
     const fileName = decodedPath.split('/').pop().replace(/\.(md|markdown|mkdn)$/i, '');
+
+    // カスタム右クリックメニュー用ラベル（エクスポートHTMLにも埋め込む）
+    const exportMsg = (key, fallback) => {
+      try {
+        const value = chrome.i18n.getMessage(key);
+        return value || fallback;
+      } catch (error) {
+        return fallback;
+      }
+    };
+    const ctxLabels = {
+      copy: exportMsg('ctxCopy', '复制'),
+      selectAll: exportMsg('ctxSelectAll', '全选'),
+      showToc: exportMsg('ctxShowToc', '显示目录'),
+      tocDocked: exportMsg('ctxTocDocked', '停靠侧栏'),
+      tocFloatingPinned: exportMsg('ctxTocFloatingPinned', '悬浮固定'),
+      tocFloatingHover: exportMsg('ctxTocFloatingHover', '悬浮跟随'),
+      tocCollapsed: exportMsg('ctxTocCollapsed', '收起目录'),
+      print: exportMsg('ctxPrint', '打印'),
+      exportHtml: exportMsg('ctxExportHtml', '导出为 HTML'),
+      katex: exportMsg('ctxKatex', 'TeX 数学公式'),
+      themeToDark: exportMsg('ctxThemeToDark', '切换深色模式'),
+      themeToLight: exportMsg('ctxThemeToLight', '切换浅色模式')
+    };
 
     // エクスポート用HTMLテンプレート
     // CDNからライブラリを読み込み、完全なスタンドアロンHTMLとして動作
@@ -1220,6 +1331,304 @@
       text-decoration: underline;
       background-color: rgba(9, 105, 218, 0.1);
     }
+    /* ディレクトリ（TOC）折りたたみ・三态サイドバー用スタイル */
+    .sidebar {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, visibility 0.22s ease;
+      z-index: 1100;
+    }
+    .toc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .toc-header .toc-title {
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 4px;
+      padding: 2px 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .toc-header .toc-title:hover {
+      background-color: rgba(9, 105, 218, 0.1);
+    }
+    .toc-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .toc-action-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background-color: transparent;
+      color: #57606a;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toc-action-btn:hover {
+      background-color: rgba(9, 105, 218, 0.12);
+      color: #0969da;
+    }
+    .toc-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 0;
+    }
+    .toc-toggle,
+    .toc-toggle-spacer {
+      flex-shrink: 0;
+      width: 20px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+    .toc-toggle {
+      border: none;
+      border-radius: 4px;
+      background-color: transparent;
+      color: #57606a;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .toc-toggle:hover {
+      background-color: rgba(9, 105, 218, 0.12);
+    }
+    .toc-item.collapsed > .toc-row > .toc-toggle {
+      transform: rotate(-90deg);
+    }
+    .toc-item.collapsed > .toc-sublist {
+      display: none;
+    }
+    .toc-list a {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 6px;
+    }
+    .toc-sublist {
+      list-style: none;
+      margin: 2px 0 0 0;
+      padding-left: 16px;
+    }
+    .toc-sublist .toc-item {
+      margin: 2px 0;
+    }
+    /* 收起状态 */
+    body[data-sidebar-mode="collapsed"] .sidebar {
+      transform: translateX(-100%);
+      visibility: hidden;
+      pointer-events: none;
+      box-shadow: none;
+    }
+    body[data-sidebar-mode="collapsed"] .resize-handle {
+      display: none;
+    }
+    /* 悬浮持久状态：覆盖正文、不挤压布局 */
+    body[data-sidebar-mode="floating"] .sidebar {
+      z-index: 1200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    body[data-sidebar-mode="floating"]:not(.floating-open) .sidebar {
+      transform: translateX(-100%);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    body[data-sidebar-mode="floating"].floating-open .sidebar {
+      transform: translateX(0);
+      visibility: visible;
+    }
+    body[data-sidebar-mode="floating"] .resize-handle {
+      display: none;
+    }
+    /* 目录唤出按钮：鼠标靠近左上角一定距离时显示，移开自动隐藏 */
+    .toc-launcher {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1300;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background-color: #f6f8fa;
+      color: #24292f;
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease, box-shadow 0.2s ease;
+    }
+    body[data-sidebar-mode="collapsed"] .toc-launcher,
+    body[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher {
+      display: flex;
+    }
+    body.launcher-visible[data-sidebar-mode="collapsed"] .toc-launcher,
+    body.launcher-visible[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    body.launcher-visible[data-sidebar-mode="collapsed"] .toc-launcher:hover,
+    body.launcher-visible[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher:hover {
+      transform: translateY(0) scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    @media (hover: none) {
+      body[data-sidebar-mode="collapsed"] .toc-launcher,
+      body[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+      }
+    }
+    /* 自定义右键菜单（替代浏览器原生菜单） */
+    .ctx-menu,
+    .ctx-submenu {
+      position: fixed;
+      z-index: 3000;
+      min-width: 188px;
+      padding: 6px;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #24292f;
+      box-shadow: 0 8px 24px rgba(31, 35, 40, 0.18), 0 2px 6px rgba(31, 35, 40, 0.12);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      font-size: 13px;
+      line-height: 1.4;
+      user-select: none;
+      box-sizing: border-box;
+    }
+    .ctx-menu[hidden] {
+      display: none;
+    }
+    .ctx-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctx-item:hover,
+    .ctx-item:focus-visible {
+      background-color: rgba(9, 105, 218, 0.1);
+      color: #0969da;
+      outline: none;
+    }
+    .ctx-item.disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .ctx-item.disabled:hover {
+      background-color: transparent;
+      color: inherit;
+    }
+    .ctx-icon,
+    .ctx-check {
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .ctx-icon {
+      opacity: 0.85;
+    }
+    .ctx-check {
+      color: #0969da;
+      visibility: hidden;
+    }
+    .ctx-check-item.active .ctx-check,
+    .ctx-toggle-item.active .ctx-check {
+      visibility: visible;
+    }
+    .ctx-label {
+      flex: 1;
+    }
+    .ctx-arrow {
+      flex-shrink: 0;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+    .ctx-sep {
+      height: 1px;
+      margin: 5px 4px;
+      background-color: #d0d7de;
+    }
+    .ctx-group {
+      position: relative;
+    }
+    .ctx-submenu {
+      display: block;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: -6px;
+      z-index: 3001;
+      min-width: 178px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-4px);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
+    }
+    .ctx-group.open > .ctx-submenu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0s;
+    }
+    /* 子菜单透明桥接区：覆盖主菜单与子菜单之间的间隙，避免鼠标经过时误收起 */
+    .ctx-submenu::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -16px;
+      width: 16px;
+    }
+    .ctx-submenu.flip {
+      left: auto;
+      right: calc(100% + 10px);
+      transform: translateX(4px);
+    }
+    .ctx-submenu.flip::before {
+      left: auto;
+      right: -16px;
+    }
     .print-button {
       position: fixed;
       top: 20px;
@@ -1334,6 +1743,48 @@
     }
     body[data-theme="dark"] .toc-list a:hover {
       background-color: rgba(88, 166, 255, 0.1);
+    }
+    body[data-theme="dark"] .toc-header .toc-title:hover,
+    body[data-theme="dark"] .toc-action-btn:hover,
+    body[data-theme="dark"] .toc-toggle:hover {
+      background-color: rgba(88, 166, 255, 0.15);
+    }
+    body[data-theme="dark"] .toc-action-btn,
+    body[data-theme="dark"] .toc-toggle {
+      color: #8b949e;
+    }
+    body[data-theme="dark"] .toc-action-btn:hover,
+    body[data-theme="dark"] .toc-toggle:hover {
+      color: #58a6ff;
+    }
+    body[data-theme="dark"] .toc-launcher {
+      background-color: #21262d;
+      color: #c9d1d9;
+    }
+    body[data-theme="dark"] .ctx-menu,
+    body[data-theme="dark"] .ctx-submenu {
+      background-color: #161b22;
+      border-color: #30363d;
+      color: #c9d1d9;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    body[data-theme="dark"] .ctx-sep {
+      background-color: #30363d;
+    }
+    body[data-theme="dark"] .ctx-item:hover,
+    body[data-theme="dark"] .ctx-item:focus-visible {
+      background-color: rgba(88, 166, 255, 0.15);
+      color: #58a6ff;
+    }
+    body[data-theme="dark"] .ctx-item.disabled:hover {
+      background-color: transparent;
+      color: inherit;
+    }
+    body[data-theme="dark"] .ctx-check {
+      color: #58a6ff;
+    }
+    body[data-theme="dark"][data-sidebar-mode="floating"] .sidebar {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
     body[data-theme="dark"] .print-button {
       background-color: #21262d;
@@ -1453,13 +1904,13 @@
       color: #c9d1d9;
     }
     @media (max-width: 1024px) {
-      .sidebar {
-        display: none;
-      }
       .main-content {
-        margin-left: 0;
-        max-width: 100%;
+        margin-left: 0 !important;
+        max-width: 100% !important;
         padding: 20px;
+      }
+      .resize-handle {
+        display: none !important;
       }
     }
     @media print {
@@ -1468,7 +1919,9 @@
         display: none !important;
       }
       .sidebar,
-      .resize-handle {
+      .resize-handle,
+      .toc-launcher,
+      .ctx-menu {
         display: none !important;
       }
       .main-content {
@@ -1493,10 +1946,9 @@
   </style>
 </head>
 <body data-theme="light">
-  <button class="print-button" title="${chrome.i18n.getMessage('print')}">🖨️</button>
-  <button class="theme-toggle" title="${chrome.i18n.getMessage('toggleTheme')}">☀️</button>
+  <button class="toc-launcher" type="button" title="${chrome.i18n.getMessage('tocExpand')}" aria-label="${chrome.i18n.getMessage('tocExpand')}">☰</button>
   <div class="sidebar">
-    <nav class="toc"><h2 class="toc-title">${chrome.i18n.getMessage('toc')}</h2><ul class="toc-list" id="toc-placeholder"></ul></nav>
+    <nav class="toc" id="toc-placeholder"></nav>
   </div>
   <div class="resize-handle"></div>
   <div class="main-content">
@@ -1558,47 +2010,412 @@
         }, { passive: false });
       }
 
-      // リサイズ機能
-      const resizeHandle = document.querySelector('.resize-handle');
-      const mainContent = document.querySelector('.main-content');
-      if (resizeHandle && sidebar && mainContent) {
-        let isResizing = false;
-        let startX = 0;
-        let startWidth = 0;
+      // ===== ディレクトリ（TOC）折りたたみ・三态サイドバー制御 =====
+      (function initTocSidebarController() {
+        const sidebarEl = document.querySelector('.sidebar');
+        const mainEl = document.querySelector('.main-content');
+        const handleEl = document.querySelector('.resize-handle');
+        const tocNav = document.querySelector('.sidebar .toc');
+        const launcherEl = document.querySelector('.toc-launcher');
+        if (!sidebarEl || !mainEl || !tocNav) return;
+
+        const readStorage = function(key, fallback) {
+          try {
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : value;
+          } catch (error) {
+            return fallback;
+          }
+        };
+        const writeStorage = function(key, value) {
+          try { localStorage.setItem(key, value); } catch (error) { /* 無視 */ }
+        };
+
+        const MODES = ['docked', 'floating', 'collapsed'];
         const MIN_WIDTH = 150;
         const MAX_WIDTH = 600;
 
-        resizeHandle.addEventListener('mousedown', function(e) {
-          isResizing = true;
-          startX = e.clientX;
-          startWidth = sidebar.offsetWidth;
-          resizeHandle.classList.add('dragging');
-          document.body.style.cursor = 'col-resize';
-          document.body.style.userSelect = 'none';
-          e.preventDefault();
-        });
+        let width = parseInt(readStorage('markdown-sidebar-width', '280'), 10);
+        if (isNaN(width) || width < MIN_WIDTH || width > MAX_WIDTH) width = 280;
 
+        const savedMode = readStorage('markdown-sidebar-mode', null);
+        let mode = savedMode || 'docked';
+        if (MODES.indexOf(mode) === -1) mode = 'docked';
+        if (savedMode === null && window.innerWidth <= 1024) mode = 'collapsed';
+
+        let pinned = readStorage('markdown-sidebar-pinned', 'true') !== 'false';
+        let floatingOpen = false;
+        let prevMode = readStorage('markdown-sidebar-prev-mode', 'docked');
+        if (prevMode !== 'docked' && prevMode !== 'floating') prevMode = 'docked';
+
+        const labelSource = tocNav.querySelector('.toc-header') || tocNav;
+        const labels = {
+          collapse: labelSource.dataset.labelCollapse || 'Collapse',
+          expand: labelSource.dataset.labelExpand || 'Expand',
+          float: labelSource.dataset.labelFloat || 'Float',
+          dock: labelSource.dataset.labelDock || 'Dock',
+          pin: labelSource.dataset.labelPin || 'Pin',
+          unpin: labelSource.dataset.labelUnpin || 'Unpin'
+        };
+
+        const floatBtn = tocNav.querySelector('.toc-float-btn');
+        const pinBtn = tocNav.querySelector('.toc-pin-btn');
+        const collapseBtn = tocNav.querySelector('.toc-collapse-btn');
+        const titleEl = tocNav.querySelector('.toc-title');
+
+        const getClampedWidth = function() {
+          const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
+          return Math.max(MIN_WIDTH, Math.min(width, MAX_WIDTH, maxByViewport));
+        };
+
+        const updateButtons = function() {
+          if (floatBtn) {
+            floatBtn.textContent = mode === 'floating' ? '⇤' : '⧉';
+            floatBtn.title = mode === 'floating' ? labels.dock : labels.float;
+            floatBtn.setAttribute('aria-label', floatBtn.title);
+          }
+          if (pinBtn) {
+            pinBtn.style.display = mode === 'floating' ? 'inline-flex' : 'none';
+            pinBtn.textContent = pinned ? '📌' : '📍';
+            pinBtn.title = pinned ? labels.unpin : labels.pin;
+            pinBtn.setAttribute('aria-label', pinBtn.title);
+          }
+          if (collapseBtn) {
+            collapseBtn.title = labels.collapse;
+            collapseBtn.setAttribute('aria-label', labels.collapse);
+          }
+          if (titleEl) titleEl.title = labels.collapse;
+          if (launcherEl) {
+            launcherEl.title = labels.expand;
+            launcherEl.setAttribute('aria-label', labels.expand);
+          }
+        };
+
+        const applyLayout = function() {
+          const clamped = getClampedWidth();
+          const narrow = window.innerWidth <= 1024;
+          document.body.setAttribute('data-sidebar-mode', mode);
+          document.body.classList.toggle('floating-pinned', mode === 'floating' && pinned);
+          document.body.classList.toggle('floating-open', mode === 'floating' && (pinned || floatingOpen));
+          if (mode === 'docked' || (mode === 'floating' && (pinned || floatingOpen))) {
+            document.body.classList.remove('launcher-visible');
+          }
+
+          sidebarEl.style.width = clamped + 'px';
+          sidebarEl.style.transform = '';
+          sidebarEl.style.visibility = '';
+          sidebarEl.style.pointerEvents = '';
+
+          if (mode === 'docked' && !narrow) {
+            if (handleEl) {
+              handleEl.style.display = '';
+              handleEl.style.left = clamped + 'px';
+            }
+            mainEl.style.marginLeft = clamped + 'px';
+            mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
+          } else {
+            if (handleEl) handleEl.style.display = 'none';
+            mainEl.style.marginLeft = '0px';
+            mainEl.style.maxWidth = '100%';
+          }
+          updateButtons();
+        };
+
+        const setMode = function(nextMode) {
+          if (nextMode === 'collapsed') {
+            if (mode === 'docked' || mode === 'floating') {
+              prevMode = mode;
+              writeStorage('markdown-sidebar-prev-mode', prevMode);
+            }
+          } else {
+            floatingOpen = false;
+          }
+          mode = nextMode;
+          writeStorage('markdown-sidebar-mode', mode);
+          applyLayout();
+        };
+
+        let closeTimer = null;
+        const openFloating = function() {
+          if (mode !== 'floating' || pinned) return;
+          floatingOpen = true;
+          document.body.classList.add('floating-open');
+        };
+        const scheduleCloseFloating = function() {
+          if (mode !== 'floating' || pinned) return;
+          clearTimeout(closeTimer);
+          closeTimer = setTimeout(function() {
+            if (mode !== 'floating' || pinned) return;
+            floatingOpen = false;
+            document.body.classList.remove('floating-open');
+            hideLauncherIfPointerAway();
+          }, 260);
+        };
+
+        const toggleFloatingPin = function() {
+          if (mode !== 'floating') return;
+          pinned = !pinned;
+          floatingOpen = pinned;
+          writeStorage('markdown-sidebar-pinned', pinned ? 'true' : 'false');
+          applyLayout();
+        };
+
+        // 目录唤出按钮：鼠标靠近左上角一定距离时显示，移开自动隐藏
+        const LAUNCHER_TRIGGER_DISTANCE = 80;
+        const LAUNCHER_HIDE_DELAY = 260;
+        // 桌面横版下，鼠标移到屏幕左侧边缘区域即可展开「悬浮跟随」目录
+        const LEFT_EDGE_TRIGGER_WIDTH = 24;
+        const isDesktopLandscape = function() {
+          return window.innerWidth > window.innerHeight && window.innerWidth > 1024;
+        };
+        let launcherHideTimer = null;
+        let lastPointerX = -1;
+        let lastPointerY = -1;
+
+        const isLauncherAvailable = function() {
+          return mode === 'collapsed' || (mode === 'floating' && !pinned && !floatingOpen);
+        };
+        const isPointerNearLauncher = function(x, y) {
+          if (!launcherEl || x < 0 || y < 0) return false;
+          const rect = launcherEl.getBoundingClientRect();
+          const dx = Math.max(rect.left - x, 0, x - rect.right);
+          const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+          return Math.sqrt(dx * dx + dy * dy) <= LAUNCHER_TRIGGER_DISTANCE;
+        };
+        const showLauncher = function() {
+          if (!launcherEl) return;
+          clearTimeout(launcherHideTimer);
+          document.body.classList.add('launcher-visible');
+        };
+        const hideLauncher = function() {
+          clearTimeout(launcherHideTimer);
+          document.body.classList.remove('launcher-visible');
+        };
+        const scheduleHideLauncher = function() {
+          clearTimeout(launcherHideTimer);
+          launcherHideTimer = setTimeout(function() {
+            if (launcherEl && launcherEl.matches && launcherEl.matches(':hover')) return;
+            document.body.classList.remove('launcher-visible');
+          }, LAUNCHER_HIDE_DELAY);
+        };
+        function hideLauncherIfPointerAway() {
+          if (!isPointerNearLauncher(lastPointerX, lastPointerY)) {
+            document.body.classList.remove('launcher-visible');
+          }
+        }
         document.addEventListener('mousemove', function(e) {
-          if (!isResizing) return;
-          const deltaX = e.clientX - startX;
-          let newWidth = startWidth + deltaX;
-          newWidth = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, newWidth));
-          sidebar.style.width = newWidth + 'px';
-          resizeHandle.style.left = newWidth + 'px';
-          mainContent.style.marginLeft = newWidth + 'px';
-          mainContent.style.maxWidth = \`calc(100% - \${newWidth}px)\`;
-          e.preventDefault();
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          if (!launcherEl) return;
+          if (mode === 'floating' && !pinned && isDesktopLandscape() && e.clientX <= LEFT_EDGE_TRIGGER_WIDTH) {
+            clearTimeout(closeTimer);
+            openFloating();
+          }
+          if (!isLauncherAvailable()) {
+            document.body.classList.remove('launcher-visible');
+            return;
+          }
+          if (isPointerNearLauncher(e.clientX, e.clientY)) {
+            showLauncher();
+          } else if (document.body.classList.contains('launcher-visible')) {
+            scheduleHideLauncher();
+          }
+        }, { passive: true });
+        document.documentElement.addEventListener('mouseleave', function() {
+          lastPointerX = -1;
+          lastPointerY = -1;
+          scheduleHideLauncher();
         });
+        if (launcherEl) {
+          launcherEl.addEventListener('mouseenter', function() {
+            if (isLauncherAvailable()) showLauncher();
+          });
+          launcherEl.addEventListener('mouseleave', scheduleHideLauncher);
+          launcherEl.addEventListener('focus', function() {
+            if (isLauncherAvailable()) showLauncher();
+          });
+          launcherEl.addEventListener('blur', scheduleHideLauncher);
+        }
 
-        document.addEventListener('mouseup', function() {
-          if (isResizing) {
-            isResizing = false;
-            resizeHandle.classList.remove('dragging');
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
+        // 其他模块（自定义右键菜单）から目录状態を操作するためのAPI
+        window.__localMarkdownViewerToc = {
+          getState: function() {
+            return { mode: mode, pinned: pinned, floatingOpen: floatingOpen };
+          },
+          applyState: function(targetMode, targetPinned) {
+            if (MODES.indexOf(targetMode) === -1) return;
+            if (targetMode === 'floating') {
+              const nextPinned = targetPinned !== false;
+              pinned = nextPinned;
+              floatingOpen = nextPinned;
+              writeStorage('markdown-sidebar-pinned', pinned ? 'true' : 'false');
+              if (mode === 'floating') {
+                applyLayout();
+              } else {
+                mode = 'floating';
+                writeStorage('markdown-sidebar-mode', mode);
+                applyLayout();
+              }
+              return;
+            }
+            if (targetMode === 'collapsed') {
+              setMode('collapsed');
+              return;
+            }
+            setMode('docked');
+          }
+        };
+
+        if (titleEl) {
+          const onTitleActivate = function() {
+            if (mode === 'docked') {
+              setMode('collapsed');
+            } else if (mode === 'floating') {
+              toggleFloatingPin();
+            }
+          };
+          titleEl.addEventListener('click', onTitleActivate);
+          titleEl.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onTitleActivate();
+            }
+          });
+        }
+
+        if (floatBtn) {
+          floatBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (mode === 'floating') {
+              setMode('docked');
+            } else {
+              pinned = true;
+              floatingOpen = true;
+              writeStorage('markdown-sidebar-pinned', 'true');
+              mode = 'floating';
+              writeStorage('markdown-sidebar-mode', mode);
+              applyLayout();
+            }
+          });
+        }
+
+        if (pinBtn) {
+          pinBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleFloatingPin();
+          });
+        }
+
+        if (collapseBtn) {
+          collapseBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (mode === 'collapsed') {
+              setMode(prevMode);
+            } else {
+              setMode('collapsed');
+            }
+          });
+        }
+
+        if (launcherEl) {
+          launcherEl.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (mode === 'collapsed') {
+              setMode(prevMode);
+            } else if (mode === 'floating') {
+              openFloating();
+            }
+          });
+          launcherEl.addEventListener('mouseenter', function() {
+            if (mode === 'floating' && !pinned) {
+              clearTimeout(closeTimer);
+              openFloating();
+            }
+          });
+          launcherEl.addEventListener('mouseleave', scheduleCloseFloating);
+        }
+
+        sidebarEl.addEventListener('mouseenter', function() {
+          if (mode === 'floating' && !pinned) {
+            clearTimeout(closeTimer);
+            openFloating();
           }
         });
-      }
+        sidebarEl.addEventListener('mouseleave', scheduleCloseFloating);
+
+        // ディレクトリ項目の折りたたみ
+        const saveCollapsedState = function() {
+          const ids = [];
+          tocNav.querySelectorAll('.toc-item.has-children.collapsed').forEach(function(item) {
+            if (item.dataset.target) ids.push(item.dataset.target);
+          });
+          writeStorage('markdown-toc-collapsed', JSON.stringify(ids));
+        };
+        const toggleItem = function(item) {
+          const collapsed = item.classList.toggle('collapsed');
+          const toggle = item.querySelector(':scope > .toc-row > .toc-toggle');
+          if (toggle) toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          saveCollapsedState();
+        };
+        tocNav.addEventListener('click', function(e) {
+          const toggle = e.target.closest('.toc-toggle');
+          if (toggle) {
+            const item = toggle.closest('.toc-item');
+            if (item) {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleItem(item);
+            }
+            return;
+          }
+          const link = e.target.closest('.toc-list a');
+          if (link) {
+            const item = link.closest('.toc-item.has-children');
+            if (item) toggleItem(item);
+          }
+        });
+
+        // サイドバー幅のリサイズ（ドッキング時のみ）
+        if (handleEl) {
+          let isResizing = false;
+          let startX = 0;
+          let startWidth = 0;
+          handleEl.addEventListener('mousedown', function(e) {
+            if (mode !== 'docked') return;
+            isResizing = true;
+            startX = e.clientX;
+            startWidth = sidebarEl.offsetWidth;
+            handleEl.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            e.preventDefault();
+          });
+          document.addEventListener('mousemove', function(e) {
+            if (!isResizing) return;
+            const deltaX = e.clientX - startX;
+            const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
+            width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, startWidth + deltaX, maxByViewport));
+            const clamped = getClampedWidth();
+            sidebarEl.style.width = clamped + 'px';
+            handleEl.style.left = clamped + 'px';
+            mainEl.style.marginLeft = clamped + 'px';
+            mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
+            e.preventDefault();
+          });
+          document.addEventListener('mouseup', function() {
+            if (isResizing) {
+              isResizing = false;
+              handleEl.classList.remove('dragging');
+              document.body.style.cursor = '';
+              document.body.style.userSelect = '';
+              writeStorage('markdown-sidebar-width', String(width));
+            }
+          });
+        }
+
+        window.addEventListener('resize', applyLayout);
+        applyLayout();
+      })();
 
       // 印刷ボタン
       const printButton = document.querySelector('.print-button');
@@ -1618,6 +2435,273 @@
           themeToggle.textContent = newTheme === 'dark' ? '🌙' : '☀️';
         });
       }
+
+      // ===== 自定义右键菜单（屏蔽原生菜单，统一样式） =====
+      (function initCustomContextMenu() {
+        const menuLabels = ${JSON.stringify(ctxLabels)};
+        const menu = document.createElement('div');
+        menu.className = 'ctx-menu';
+        menu.setAttribute('role', 'menu');
+        menu.hidden = true;
+
+        const createItem = function(options) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ctx-item' + (options.className ? ' ' + options.className : '');
+          btn.setAttribute('role', options.role || 'menuitem');
+          if (options.action) btn.dataset.action = options.action;
+          if (options.icon) {
+            const icon = document.createElement('span');
+            icon.className = (options.check ? 'ctx-check' : 'ctx-icon');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = options.icon;
+            btn.appendChild(icon);
+          }
+          const label = document.createElement('span');
+          label.className = 'ctx-label';
+          label.textContent = options.label;
+          btn.appendChild(label);
+          if (options.arrow) {
+            const arrow = document.createElement('span');
+            arrow.className = 'ctx-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '▸';
+            btn.appendChild(arrow);
+          }
+          return btn;
+        };
+        const createSeparator = function() {
+          const sep = document.createElement('div');
+          sep.className = 'ctx-sep';
+          sep.setAttribute('role', 'separator');
+          return sep;
+        };
+
+        const copyItem = createItem({ action: 'copy', label: menuLabels.copy, icon: '❐' });
+        const selectAllItem = createItem({ action: 'selectAll', label: menuLabels.selectAll, icon: '▣' });
+        const printItem = createItem({ action: 'print', label: menuLabels.print, icon: '⎙' });
+        const themeItem = createItem({ action: 'theme', label: menuLabels.themeToDark, icon: '◐' });
+
+        const group = document.createElement('div');
+        group.className = 'ctx-group';
+        const tocParent = createItem({ label: menuLabels.showToc, icon: '☰', arrow: true });
+        tocParent.setAttribute('aria-haspopup', 'true');
+        tocParent.setAttribute('aria-expanded', 'false');
+        const submenu = document.createElement('div');
+        submenu.className = 'ctx-submenu';
+        submenu.setAttribute('role', 'menu');
+
+        const tocOptions = [
+          { key: 'docked', mode: 'docked', pinned: true, label: menuLabels.tocDocked },
+          { key: 'floating-pinned', mode: 'floating', pinned: true, label: menuLabels.tocFloatingPinned },
+          { key: 'floating-hover', mode: 'floating', pinned: false, label: menuLabels.tocFloatingHover },
+          { key: 'collapsed', mode: 'collapsed', pinned: true, label: menuLabels.tocCollapsed }
+        ];
+        tocOptions.forEach(function(opt) {
+          const item = createItem({ className: 'ctx-check-item', role: 'menuitemradio', label: opt.label, icon: '✓', check: true });
+          item.dataset.tocMode = opt.mode;
+          item.dataset.tocPinned = opt.pinned ? 'true' : 'false';
+          item.dataset.tocKey = opt.key;
+          item.setAttribute('aria-checked', 'false');
+          submenu.appendChild(item);
+        });
+
+        group.appendChild(tocParent);
+        group.appendChild(submenu);
+        menu.appendChild(copyItem);
+        menu.appendChild(selectAllItem);
+        menu.appendChild(createSeparator());
+        menu.appendChild(group);
+        menu.appendChild(createSeparator());
+        menu.appendChild(printItem);
+        menu.appendChild(themeItem);
+        document.body.appendChild(menu);
+
+        const getCurrentTocKey = function() {
+          const api = window.__localMarkdownViewerToc;
+          const state = api && api.getState ? api.getState() : { mode: 'docked', pinned: true };
+          if (state.mode === 'collapsed') return 'collapsed';
+          if (state.mode === 'floating') return state.pinned ? 'floating-pinned' : 'floating-hover';
+          return 'docked';
+        };
+        const refreshTocChecks = function() {
+          const current = getCurrentTocKey();
+          submenu.querySelectorAll('.ctx-check-item').forEach(function(item) {
+            const active = item.dataset.tocKey === current;
+            item.classList.toggle('active', active);
+            item.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+        };
+        const updateDynamicItems = function() {
+          const sel = window.getSelection();
+          const hasSelection = !!(sel && sel.toString().length > 0);
+          copyItem.classList.toggle('disabled', !hasSelection);
+          copyItem.setAttribute('aria-disabled', hasSelection ? 'false' : 'true');
+          const themeLabel = themeItem.querySelector('.ctx-label');
+          if (themeLabel) {
+            themeLabel.textContent = document.body.getAttribute('data-theme') === 'dark'
+              ? menuLabels.themeToLight : menuLabels.themeToDark;
+          }
+          refreshTocChecks();
+        };
+
+        const SUBMENU_CLOSE_DELAY = 350;
+        let submenuCloseTimer = null;
+        const cancelSubmenuClose = function() {
+          if (submenuCloseTimer) {
+            clearTimeout(submenuCloseTimer);
+            submenuCloseTimer = null;
+          }
+        };
+        const openGroup = function() {
+          cancelSubmenuClose();
+          group.classList.add('open');
+          tocParent.setAttribute('aria-expanded', 'true');
+          submenu.classList.remove('flip');
+          submenu.style.top = '-6px';
+          const menuRect = menu.getBoundingClientRect();
+          const subWidth = submenu.offsetWidth;
+          if (window.innerWidth - menuRect.right < subWidth + 16) {
+            submenu.classList.add('flip');
+          }
+          const subRect = submenu.getBoundingClientRect();
+          let shift = 0;
+          if (subRect.bottom > window.innerHeight - 8) shift = window.innerHeight - 8 - subRect.bottom;
+          if (subRect.top + shift < 8) shift = 8 - subRect.top;
+          if (shift) submenu.style.top = (parseFloat(submenu.style.top) + shift) + 'px';
+        };
+        const closeGroup = function() {
+          cancelSubmenuClose();
+          group.classList.remove('open');
+          tocParent.setAttribute('aria-expanded', 'false');
+          submenu.classList.remove('flip');
+          submenu.style.top = '';
+        };
+        const scheduleCloseGroup = function() {
+          cancelSubmenuClose();
+          submenuCloseTimer = setTimeout(function() {
+            submenuCloseTimer = null;
+            closeGroup();
+          }, SUBMENU_CLOSE_DELAY);
+        };
+        group.addEventListener('mouseenter', openGroup);
+        group.addEventListener('mouseleave', scheduleCloseGroup);
+        submenu.addEventListener('mouseenter', cancelSubmenuClose);
+        submenu.addEventListener('mouseleave', scheduleCloseGroup);
+        tocParent.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (group.classList.contains('open')) closeGroup(); else openGroup();
+        });
+
+        const fallbackCopy = function(text) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (error) { /* 無視 */ }
+          document.body.removeChild(ta);
+        };
+        const copyText = function(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function() { fallbackCopy(text); });
+          } else {
+            fallbackCopy(text);
+          }
+        };
+        const toggleTheme = function() {
+          const current = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.body.setAttribute('data-theme', next);
+          const themeBtn = document.querySelector('.theme-toggle');
+          if (themeBtn) themeBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+          try { localStorage.setItem('markdown-theme', next); } catch (error) { /* 無視 */ }
+        };
+
+        const closeMenu = function() {
+          if (menu.hidden) return;
+          menu.hidden = true;
+          closeGroup();
+        };
+        const positionMenu = function(x, y) {
+          menu.style.left = '0px';
+          menu.style.top = '0px';
+          const rect = menu.getBoundingClientRect();
+          const margin = 8;
+          const left = Math.max(margin, Math.min(x, window.innerWidth - rect.width - margin));
+          const top = Math.max(margin, Math.min(y, window.innerHeight - rect.height - margin));
+          menu.style.left = left + 'px';
+          menu.style.top = top + 'px';
+        };
+
+        menu.addEventListener('click', function(e) {
+          const tocItem = e.target.closest('.ctx-check-item');
+          if (tocItem) {
+            const api = window.__localMarkdownViewerToc;
+            if (api && api.applyState) {
+              api.applyState(tocItem.dataset.tocMode, tocItem.dataset.tocPinned === 'true');
+            }
+            refreshTocChecks();
+            closeMenu();
+            return;
+          }
+          const item = e.target.closest('.ctx-item');
+          if (!item || item.classList.contains('disabled')) return;
+          const action = item.dataset.action;
+          if (action === 'copy') {
+            const sel = window.getSelection();
+            const text = sel ? sel.toString() : '';
+            if (text) copyText(text);
+            closeMenu();
+          } else if (action === 'selectAll') {
+            const target = document.querySelector('.markdown-body') || document.body;
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            closeMenu();
+          } else if (action === 'print') {
+            closeMenu();
+            window.print();
+          } else if (action === 'theme') {
+            toggleTheme();
+            closeMenu();
+          }
+        });
+
+        document.addEventListener('contextmenu', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeGroup();
+          updateDynamicItems();
+          menu.hidden = false;
+          let x = e.clientX;
+          let y = e.clientY;
+          if (!x && !y) {
+            const targetEl = e.target && e.target.getBoundingClientRect ? e.target : null;
+            const targetRect = targetEl ? targetEl.getBoundingClientRect() : null;
+            x = targetRect ? targetRect.left + 8 : 20;
+            y = targetRect ? targetRect.bottom + 4 : 20;
+          }
+          positionMenu(x, y);
+        }, true);
+        document.addEventListener('mousedown', function(e) {
+          if (!menu.hidden && !menu.contains(e.target)) closeMenu();
+        }, true);
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && !menu.hidden) {
+            e.preventDefault();
+            closeMenu();
+          }
+        });
+        window.addEventListener('resize', closeMenu);
+        window.addEventListener('blur', closeMenu);
+        window.addEventListener('scroll', closeMenu, true);
+      })();
 
       ${hasGanttChart ? `// Mermaidダイアグラムの初期化と描画（ガントチャートのみ）
       // オンライン時: 埋め込まれたMermaid.jsで再描画
@@ -2058,6 +3142,304 @@
       text-decoration: underline;
       background-color: rgba(9, 105, 218, 0.1);
     }
+    /* ディレクトリ（TOC）折りたたみ・三态サイドバー用スタイル */
+    .sidebar {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, visibility 0.22s ease;
+      z-index: 1100;
+    }
+    .toc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .toc-header .toc-title {
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 4px;
+      padding: 2px 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .toc-header .toc-title:hover {
+      background-color: rgba(9, 105, 218, 0.1);
+    }
+    .toc-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .toc-action-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background-color: transparent;
+      color: #57606a;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toc-action-btn:hover {
+      background-color: rgba(9, 105, 218, 0.12);
+      color: #0969da;
+    }
+    .toc-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 0;
+    }
+    .toc-toggle,
+    .toc-toggle-spacer {
+      flex-shrink: 0;
+      width: 20px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+    .toc-toggle {
+      border: none;
+      border-radius: 4px;
+      background-color: transparent;
+      color: #57606a;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .toc-toggle:hover {
+      background-color: rgba(9, 105, 218, 0.12);
+    }
+    .toc-item.collapsed > .toc-row > .toc-toggle {
+      transform: rotate(-90deg);
+    }
+    .toc-item.collapsed > .toc-sublist {
+      display: none;
+    }
+    .toc-list a {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 6px;
+    }
+    .toc-sublist {
+      list-style: none;
+      margin: 2px 0 0 0;
+      padding-left: 16px;
+    }
+    .toc-sublist .toc-item {
+      margin: 2px 0;
+    }
+    /* 收起状态 */
+    body[data-sidebar-mode="collapsed"] .sidebar {
+      transform: translateX(-100%);
+      visibility: hidden;
+      pointer-events: none;
+      box-shadow: none;
+    }
+    body[data-sidebar-mode="collapsed"] .resize-handle {
+      display: none;
+    }
+    /* 悬浮持久状态：覆盖正文、不挤压布局 */
+    body[data-sidebar-mode="floating"] .sidebar {
+      z-index: 1200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    body[data-sidebar-mode="floating"]:not(.floating-open) .sidebar {
+      transform: translateX(-100%);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    body[data-sidebar-mode="floating"].floating-open .sidebar {
+      transform: translateX(0);
+      visibility: visible;
+    }
+    body[data-sidebar-mode="floating"] .resize-handle {
+      display: none;
+    }
+    /* 目录唤出按钮：鼠标靠近左上角一定距离时显示，移开自动隐藏 */
+    .toc-launcher {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1300;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background-color: #f6f8fa;
+      color: #24292f;
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease, box-shadow 0.2s ease;
+    }
+    body[data-sidebar-mode="collapsed"] .toc-launcher,
+    body[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher {
+      display: flex;
+    }
+    body.launcher-visible[data-sidebar-mode="collapsed"] .toc-launcher,
+    body.launcher-visible[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    body.launcher-visible[data-sidebar-mode="collapsed"] .toc-launcher:hover,
+    body.launcher-visible[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher:hover {
+      transform: translateY(0) scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    @media (hover: none) {
+      body[data-sidebar-mode="collapsed"] .toc-launcher,
+      body[data-sidebar-mode="floating"]:not(.floating-open) .toc-launcher {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+      }
+    }
+    /* 自定义右键菜单（替代浏览器原生菜单） */
+    .ctx-menu,
+    .ctx-submenu {
+      position: fixed;
+      z-index: 3000;
+      min-width: 188px;
+      padding: 6px;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #24292f;
+      box-shadow: 0 8px 24px rgba(31, 35, 40, 0.18), 0 2px 6px rgba(31, 35, 40, 0.12);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      font-size: 13px;
+      line-height: 1.4;
+      user-select: none;
+      box-sizing: border-box;
+    }
+    .ctx-menu[hidden] {
+      display: none;
+    }
+    .ctx-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctx-item:hover,
+    .ctx-item:focus-visible {
+      background-color: rgba(9, 105, 218, 0.1);
+      color: #0969da;
+      outline: none;
+    }
+    .ctx-item.disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .ctx-item.disabled:hover {
+      background-color: transparent;
+      color: inherit;
+    }
+    .ctx-icon,
+    .ctx-check {
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .ctx-icon {
+      opacity: 0.85;
+    }
+    .ctx-check {
+      color: #0969da;
+      visibility: hidden;
+    }
+    .ctx-check-item.active .ctx-check,
+    .ctx-toggle-item.active .ctx-check {
+      visibility: visible;
+    }
+    .ctx-label {
+      flex: 1;
+    }
+    .ctx-arrow {
+      flex-shrink: 0;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+    .ctx-sep {
+      height: 1px;
+      margin: 5px 4px;
+      background-color: #d0d7de;
+    }
+    .ctx-group {
+      position: relative;
+    }
+    .ctx-submenu {
+      display: block;
+      position: absolute;
+      left: calc(100% + 10px);
+      top: -6px;
+      z-index: 3001;
+      min-width: 178px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-4px);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
+    }
+    .ctx-group.open > .ctx-submenu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0s;
+    }
+    /* 子菜单透明桥接区：覆盖主菜单与子菜单之间的间隙，避免鼠标经过时误收起 */
+    .ctx-submenu::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -16px;
+      width: 16px;
+    }
+    .ctx-submenu.flip {
+      left: auto;
+      right: calc(100% + 10px);
+      transform: translateX(4px);
+    }
+    .ctx-submenu.flip::before {
+      left: auto;
+      right: -16px;
+    }
     /* エクスポートボタン */
     .export-button {
       position: fixed;
@@ -2263,6 +3645,48 @@
     body[data-theme="dark"] .toc-list a:hover {
       background-color: rgba(88, 166, 255, 0.1);
     }
+    body[data-theme="dark"] .toc-header .toc-title:hover,
+    body[data-theme="dark"] .toc-action-btn:hover,
+    body[data-theme="dark"] .toc-toggle:hover {
+      background-color: rgba(88, 166, 255, 0.15);
+    }
+    body[data-theme="dark"] .toc-action-btn,
+    body[data-theme="dark"] .toc-toggle {
+      color: #8b949e;
+    }
+    body[data-theme="dark"] .toc-action-btn:hover,
+    body[data-theme="dark"] .toc-toggle:hover {
+      color: #58a6ff;
+    }
+    body[data-theme="dark"] .toc-launcher {
+      background-color: #21262d;
+      color: #c9d1d9;
+    }
+    body[data-theme="dark"] .ctx-menu,
+    body[data-theme="dark"] .ctx-submenu {
+      background-color: #161b22;
+      border-color: #30363d;
+      color: #c9d1d9;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    body[data-theme="dark"] .ctx-sep {
+      background-color: #30363d;
+    }
+    body[data-theme="dark"] .ctx-item:hover,
+    body[data-theme="dark"] .ctx-item:focus-visible {
+      background-color: rgba(88, 166, 255, 0.15);
+      color: #58a6ff;
+    }
+    body[data-theme="dark"] .ctx-item.disabled:hover {
+      background-color: transparent;
+      color: inherit;
+    }
+    body[data-theme="dark"] .ctx-check {
+      color: #58a6ff;
+    }
+    body[data-theme="dark"][data-sidebar-mode="floating"] .sidebar {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
     body[data-theme="dark"] .export-button {
       background-color: #21262d;
       color: #c9d1d9;
@@ -2398,13 +3822,13 @@
     }
     /* レスポンシブ対応：小さい画面では目次を非表示 */
     @media (max-width: 1024px) {
-      .sidebar {
-        display: none;
-      }
       .main-content {
-        margin-left: 0;
-        max-width: 100%;
+        margin-left: 0 !important;
+        max-width: 100% !important;
         padding: 20px;
+      }
+      .resize-handle {
+        display: none !important;
       }
     }
     /* 印刷用スタイル */
@@ -2418,7 +3842,9 @@
       }
       /* サイドバーとリサイズハンドルを非表示 */
       .sidebar,
-      .resize-handle {
+      .resize-handle,
+      .toc-launcher,
+      .ctx-menu {
         display: none !important;
       }
       /* メインコンテンツをフル幅で表示 */
@@ -2446,19 +3872,7 @@
   </style>
 </head>
 <body data-theme="${savedTheme}">
-  <button class="export-button" title="${chrome.i18n.getMessage('exportHtml')}">
-    ⬇️
-  </button>
-  <button class="print-button" title="${chrome.i18n.getMessage('print')}">
-    🖨️
-  </button>
-  <button class="katex-toggle ${isKatexEnabled ? 'enabled' : ''}" title="${chrome.i18n.getMessage('toggleKatex')}">
-    <span>TeX</span>
-    <span>${isKatexEnabled ? 'ON' : 'OFF'}</span>
-  </button>
-  <button class="theme-toggle" title="${chrome.i18n.getMessage('toggleTheme')}">
-    ${isDarkMode ? '🌙' : '☀️'}
-  </button>
+  <button class="toc-launcher" type="button" title="${chrome.i18n.getMessage('tocExpand')}" aria-label="${chrome.i18n.getMessage('tocExpand')}">☰</button>
   <div class="sidebar">
     ${result.toc}
   </div>
@@ -2512,167 +3926,760 @@
     }, { passive: false }); // passive: falseでpreventDefault()を有効化
   }
 
-  // リサイズハンドラーのドラッグ機能
-  const resizeHandle = document.querySelector('.resize-handle');
-  const mainContent = document.querySelector('.main-content');
+  // ===== ディレクトリ（TOC）折りたたみ・三态サイドバー制御 =====
+  (function initTocSidebarController() {
+    const sidebarEl = document.querySelector('.sidebar');
+    const mainEl = document.querySelector('.main-content');
+    const handleEl = document.querySelector('.resize-handle');
+    const tocNav = document.querySelector('.sidebar .toc');
+    const launcherEl = document.querySelector('.toc-launcher');
+    if (!sidebarEl || !mainEl || !tocNav) return;
 
-  if (resizeHandle && sidebar && mainContent) {
-    let isResizing = false;
-    let startX = 0;
-    let startWidth = 0;
-
-    // 最小幅と最大幅を設定
-    const MIN_WIDTH = 150; // 150px
-    const MAX_WIDTH = 600; // 600px
-
-    resizeHandle.addEventListener('mousedown', function(e) {
-      isResizing = true;
-      startX = e.clientX;
-      startWidth = sidebar.offsetWidth;
-
-      // ドラッグ中のスタイルを適用
-      resizeHandle.classList.add('dragging');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none'; // テキスト選択を無効化
-
-      e.preventDefault();
-    });
-
-    document.addEventListener('mousemove', function(e) {
-      if (!isResizing) return;
-
-      // 新しい幅を計算
-      const deltaX = e.clientX - startX;
-      let newWidth = startWidth + deltaX;
-
-      // 最小幅と最大幅を制限
-      newWidth = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, newWidth));
-
-      // 幅を更新
-      sidebar.style.width = newWidth + 'px';
-      resizeHandle.style.left = newWidth + 'px';
-      mainContent.style.marginLeft = newWidth + 'px';
-      mainContent.style.maxWidth = `calc(100% - ${newWidth}px)`;
-
-      e.preventDefault();
-    });
-
-    document.addEventListener('mouseup', function() {
-      if (isResizing) {
-        isResizing = false;
-
-        // ドラッグ中のスタイルを削除
-        resizeHandle.classList.remove('dragging');
-        document.body.style.cursor = '';
-        document.body.style.userSelect = '';
-
-        // 現在の幅をlocalStorageに保存
-        const currentWidth = sidebar.offsetWidth;
-        localStorage.setItem('markdown-sidebar-width', currentWidth.toString());
-      }
-    });
-  }
-
-  // エクスポートボタン機能
-  const exportButton = document.querySelector('.export-button');
-  if (exportButton) {
-    exportButton.addEventListener('click', async function() {
-      // ローディング状態を開始
-      const originalText = exportButton.textContent;
-      exportButton.textContent = '⏳';
-      exportButton.classList.add('loading');
-      exportButton.disabled = true;
-
+    const readStorage = (key, fallback) => {
       try {
-        // ローカル画像をBase64に変換
-        const imageMap = await convertImagesToBase64();
-
-        // エクスポート用HTMLを生成
-        const exportHTML = await generateExportHTML(isKatexEnabled, imageMap);
-
-        // ファイル名を生成
-        const fileName = decodedPath.split('/').pop().replace(/\.(md|markdown|mkdn)$/i, '') + '.html';
-
-        // Blobを作成
-        const blob = new Blob([exportHTML], { type: 'text/html;charset=utf-8' });
-
-        // ダウンロードリンクを作成
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        a.style.display = 'none';
-
-        // DOMに追加してクリック
-        document.body.appendChild(a);
-        a.click();
-
-        // クリーンアップ
-        setTimeout(() => {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, 100);
-
-        // 完了を示すアニメーション
-        exportButton.textContent = '✓';
-        exportButton.classList.remove('loading'); // 回転を止める
-        exportButton.classList.add('success'); // カラーアニメーション開始
-        setTimeout(() => {
-          exportButton.textContent = originalText;
-          exportButton.classList.remove('success');
-          exportButton.disabled = false;
-        }, 1000);
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : value;
       } catch (error) {
-        alert(chrome.i18n.getMessage('exportFailed') + error.message);
+        return fallback;
+      }
+    };
+    const writeStorage = (key, value) => {
+      try { localStorage.setItem(key, value); } catch (error) { /* 無視 */ }
+    };
 
-        // エラー時も元に戻す
-        exportButton.textContent = originalText;
-        exportButton.classList.remove('loading');
-        exportButton.disabled = false;
+    const MODES = ['docked', 'floating', 'collapsed'];
+    const MIN_WIDTH = 150;
+    const MAX_WIDTH = 600;
+
+    let width = parseInt(readStorage('markdown-sidebar-width', '280'), 10);
+    if (isNaN(width) || width < MIN_WIDTH || width > MAX_WIDTH) width = 280;
+
+    const savedMode = readStorage('markdown-sidebar-mode', null);
+    let mode = savedMode || 'docked';
+    if (MODES.indexOf(mode) === -1) mode = 'docked';
+    if (savedMode === null && window.innerWidth <= 1024) mode = 'collapsed';
+
+    let pinned = readStorage('markdown-sidebar-pinned', 'true') !== 'false';
+    let floatingOpen = false;
+    let prevMode = readStorage('markdown-sidebar-prev-mode', 'docked');
+    if (prevMode !== 'docked' && prevMode !== 'floating') prevMode = 'docked';
+
+    const labelSource = tocNav.querySelector('.toc-header') || tocNav;
+    const labels = {
+      collapse: labelSource.dataset.labelCollapse || 'Collapse',
+      expand: labelSource.dataset.labelExpand || 'Expand',
+      float: labelSource.dataset.labelFloat || 'Float',
+      dock: labelSource.dataset.labelDock || 'Dock',
+      pin: labelSource.dataset.labelPin || 'Pin',
+      unpin: labelSource.dataset.labelUnpin || 'Unpin'
+    };
+
+    const floatBtn = tocNav.querySelector('.toc-float-btn');
+    const pinBtn = tocNav.querySelector('.toc-pin-btn');
+    const collapseBtn = tocNav.querySelector('.toc-collapse-btn');
+    const titleEl = tocNav.querySelector('.toc-title');
+
+    const getClampedWidth = () => {
+      const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
+      return Math.max(MIN_WIDTH, Math.min(width, MAX_WIDTH, maxByViewport));
+    };
+
+    const updateButtons = () => {
+      if (floatBtn) {
+        floatBtn.textContent = mode === 'floating' ? '⇤' : '⧉';
+        floatBtn.title = mode === 'floating' ? labels.dock : labels.float;
+        floatBtn.setAttribute('aria-label', floatBtn.title);
+      }
+      if (pinBtn) {
+        pinBtn.style.display = mode === 'floating' ? 'inline-flex' : 'none';
+        pinBtn.textContent = pinned ? '📌' : '📍';
+        pinBtn.title = pinned ? labels.unpin : labels.pin;
+        pinBtn.setAttribute('aria-label', pinBtn.title);
+      }
+      if (collapseBtn) {
+        collapseBtn.title = labels.collapse;
+        collapseBtn.setAttribute('aria-label', labels.collapse);
+      }
+      if (titleEl) titleEl.title = labels.collapse;
+      if (launcherEl) {
+        launcherEl.title = labels.expand;
+        launcherEl.setAttribute('aria-label', labels.expand);
+      }
+    };
+
+    const applyLayout = () => {
+      const clamped = getClampedWidth();
+      const narrow = window.innerWidth <= 1024;
+      document.body.setAttribute('data-sidebar-mode', mode);
+      document.body.classList.toggle('floating-pinned', mode === 'floating' && pinned);
+      document.body.classList.toggle('floating-open', mode === 'floating' && (pinned || floatingOpen));
+
+      sidebarEl.style.width = clamped + 'px';
+      sidebarEl.style.transform = '';
+      sidebarEl.style.visibility = '';
+      sidebarEl.style.pointerEvents = '';
+
+      if (mode === 'docked' && !narrow) {
+        if (handleEl) {
+          handleEl.style.display = '';
+          handleEl.style.left = clamped + 'px';
+        }
+        mainEl.style.marginLeft = clamped + 'px';
+        mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
+      } else {
+        if (handleEl) handleEl.style.display = 'none';
+        mainEl.style.marginLeft = '0px';
+        mainEl.style.maxWidth = '100%';
+      }
+      updateButtons();
+    };
+
+    const setMode = (nextMode) => {
+      if (nextMode === 'collapsed') {
+        if (mode === 'docked' || mode === 'floating') {
+          prevMode = mode;
+          writeStorage('markdown-sidebar-prev-mode', prevMode);
+        }
+      } else {
+        floatingOpen = false;
+      }
+      mode = nextMode;
+      writeStorage('markdown-sidebar-mode', mode);
+      applyLayout();
+    };
+
+    let closeTimer = null;
+    const openFloating = () => {
+      if (mode !== 'floating' || pinned) return;
+      floatingOpen = true;
+      document.body.classList.add('floating-open');
+    };
+    const scheduleCloseFloating = () => {
+      if (mode !== 'floating' || pinned) return;
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (mode !== 'floating' || pinned) return;
+        floatingOpen = false;
+        document.body.classList.remove('floating-open');
+        hideLauncherIfPointerAway();
+      }, 260);
+    };
+
+    const toggleFloatingPin = () => {
+      if (mode !== 'floating') return;
+      pinned = !pinned;
+      floatingOpen = pinned;
+      writeStorage('markdown-sidebar-pinned', pinned ? 'true' : 'false');
+      applyLayout();
+    };
+
+    // 目录唤出按钮：鼠标靠近左上角一定距离时显示，移开自动隐藏
+    const LAUNCHER_TRIGGER_DISTANCE = 80;
+    const LAUNCHER_HIDE_DELAY = 260;
+    // 桌面横版下，鼠标移到屏幕左侧边缘区域即可展开「悬浮跟随」目录
+    const LEFT_EDGE_TRIGGER_WIDTH = 24;
+    const isDesktopLandscape = () => {
+      return window.innerWidth > window.innerHeight && window.innerWidth > 1024;
+    };
+    let launcherHideTimer = null;
+    let lastPointerX = -1;
+    let lastPointerY = -1;
+
+    const isLauncherAvailable = () => {
+      return mode === 'collapsed' || (mode === 'floating' && !pinned && !floatingOpen);
+    };
+    const isPointerNearLauncher = (x, y) => {
+      if (!launcherEl || x < 0 || y < 0) return false;
+      const rect = launcherEl.getBoundingClientRect();
+      const dx = Math.max(rect.left - x, 0, x - rect.right);
+      const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+      return Math.sqrt(dx * dx + dy * dy) <= LAUNCHER_TRIGGER_DISTANCE;
+    };
+    const showLauncher = () => {
+      if (!launcherEl) return;
+      clearTimeout(launcherHideTimer);
+      document.body.classList.add('launcher-visible');
+    };
+    const hideLauncher = () => {
+      clearTimeout(launcherHideTimer);
+      document.body.classList.remove('launcher-visible');
+    };
+    const scheduleHideLauncher = () => {
+      clearTimeout(launcherHideTimer);
+      launcherHideTimer = setTimeout(() => {
+        if (launcherEl && launcherEl.matches && launcherEl.matches(':hover')) return;
+        document.body.classList.remove('launcher-visible');
+      }, LAUNCHER_HIDE_DELAY);
+    };
+    function hideLauncherIfPointerAway() {
+      if (!isPointerNearLauncher(lastPointerX, lastPointerY)) {
+        document.body.classList.remove('launcher-visible');
+      }
+    }
+    document.addEventListener('mousemove', (e) => {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      if (!launcherEl) return;
+      if (mode === 'floating' && !pinned && isDesktopLandscape() && e.clientX <= LEFT_EDGE_TRIGGER_WIDTH) {
+        clearTimeout(closeTimer);
+        openFloating();
+      }
+      if (!isLauncherAvailable()) {
+        document.body.classList.remove('launcher-visible');
+        return;
+      }
+      if (isPointerNearLauncher(e.clientX, e.clientY)) {
+        showLauncher();
+      } else if (document.body.classList.contains('launcher-visible')) {
+        scheduleHideLauncher();
+      }
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => {
+      lastPointerX = -1;
+      lastPointerY = -1;
+      scheduleHideLauncher();
+    });
+    if (launcherEl) {
+      launcherEl.addEventListener('mouseenter', () => {
+        if (isLauncherAvailable()) showLauncher();
+      });
+      launcherEl.addEventListener('mouseleave', scheduleHideLauncher);
+      launcherEl.addEventListener('focus', () => {
+        if (isLauncherAvailable()) showLauncher();
+      });
+      launcherEl.addEventListener('blur', scheduleHideLauncher);
+    }
+
+    // 其他模块（自定义右键菜单）から目录状態を操作するためのAPI
+    window.__localMarkdownViewerToc = {
+      getState: () => {
+        return { mode: mode, pinned: pinned, floatingOpen: floatingOpen };
+      },
+      applyState: (targetMode, targetPinned) => {
+        if (MODES.indexOf(targetMode) === -1) return;
+        if (targetMode === 'floating') {
+          const nextPinned = targetPinned !== false;
+          pinned = nextPinned;
+          floatingOpen = nextPinned;
+          writeStorage('markdown-sidebar-pinned', pinned ? 'true' : 'false');
+          if (mode === 'floating') {
+            applyLayout();
+          } else {
+            mode = 'floating';
+            writeStorage('markdown-sidebar-mode', mode);
+            applyLayout();
+          }
+          return;
+        }
+        if (targetMode === 'collapsed') {
+          setMode('collapsed');
+          return;
+        }
+        setMode('docked');
+      }
+    };
+
+    if (titleEl) {
+      const onTitleActivate = () => {
+        if (mode === 'docked') {
+          setMode('collapsed');
+        } else if (mode === 'floating') {
+          toggleFloatingPin();
+        }
+      };
+      titleEl.addEventListener('click', onTitleActivate);
+      titleEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onTitleActivate();
+        }
+      });
+    }
+
+    if (floatBtn) {
+      floatBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mode === 'floating') {
+          setMode('docked');
+        } else {
+          pinned = true;
+          floatingOpen = true;
+          writeStorage('markdown-sidebar-pinned', 'true');
+          mode = 'floating';
+          writeStorage('markdown-sidebar-mode', mode);
+          applyLayout();
+        }
+      });
+    }
+
+    if (pinBtn) {
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFloatingPin();
+      });
+    }
+
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mode === 'collapsed') {
+          setMode(prevMode);
+        } else {
+          setMode('collapsed');
+        }
+      });
+    }
+
+    if (launcherEl) {
+      launcherEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mode === 'collapsed') {
+          setMode(prevMode);
+        } else if (mode === 'floating') {
+          openFloating();
+        }
+      });
+      launcherEl.addEventListener('mouseenter', () => {
+        if (mode === 'floating' && !pinned) {
+          clearTimeout(closeTimer);
+          openFloating();
+        }
+      });
+      launcherEl.addEventListener('mouseleave', scheduleCloseFloating);
+    }
+
+    sidebarEl.addEventListener('mouseenter', () => {
+      if (mode === 'floating' && !pinned) {
+        clearTimeout(closeTimer);
+        openFloating();
       }
     });
-  }
+    sidebarEl.addEventListener('mouseleave', scheduleCloseFloating);
 
-  // 印刷ボタン機能
-  const printButton = document.querySelector('.print-button');
-  if (printButton) {
-    printButton.addEventListener('click', function() {
-      window.print();
+    // ディレクトリ項目の折りたたみ
+    const saveCollapsedState = () => {
+      const ids = [];
+      tocNav.querySelectorAll('.toc-item.has-children.collapsed').forEach((item) => {
+        if (item.dataset.target) ids.push(item.dataset.target);
+      });
+      writeStorage('markdown-toc-collapsed', JSON.stringify(ids));
+    };
+    const toggleItem = (item) => {
+      const collapsed = item.classList.toggle('collapsed');
+      const toggle = item.querySelector(':scope > .toc-row > .toc-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      saveCollapsedState();
+    };
+    tocNav.addEventListener('click', (e) => {
+      const toggle = e.target.closest('.toc-toggle');
+      if (toggle) {
+        const item = toggle.closest('.toc-item');
+        if (item) {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleItem(item);
+        }
+        return;
+      }
+      const link = e.target.closest('.toc-list a');
+      if (link) {
+        // タイトルクリックで折りたたみ＋アンカー移動（デフォルト動作は維持）
+        const item = link.closest('.toc-item.has-children');
+        if (item) toggleItem(item);
+      }
     });
-  }
 
-  // KaTeX切り替え機能
-  const katexToggle = document.querySelector('.katex-toggle');
-  if (katexToggle) {
-    katexToggle.addEventListener('click', function() {
-      const currentEnabled = isKatexEnabled;
-      const newEnabled = !currentEnabled;
+    // サイドバー幅のリサイズ（ドッキング時のみ）
+    if (handleEl) {
+      let isResizing = false;
+      let startX = 0;
+      let startWidth = 0;
+      handleEl.addEventListener('mousedown', (e) => {
+        if (mode !== 'docked') return;
+        isResizing = true;
+        startX = e.clientX;
+        startWidth = sidebarEl.offsetWidth;
+        handleEl.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const deltaX = e.clientX - startX;
+        const maxByViewport = Math.max(MIN_WIDTH, window.innerWidth - 40);
+        width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, startWidth + deltaX, maxByViewport));
+        const clamped = getClampedWidth();
+        sidebarEl.style.width = clamped + 'px';
+        handleEl.style.left = clamped + 'px';
+        mainEl.style.marginLeft = clamped + 'px';
+        mainEl.style.maxWidth = 'calc(100% - ' + clamped + 'px)';
+        e.preventDefault();
+      });
+      document.addEventListener('mouseup', () => {
+        if (isResizing) {
+          isResizing = false;
+          handleEl.classList.remove('dragging');
+          document.body.style.cursor = '';
+          document.body.style.userSelect = '';
+          writeStorage('markdown-sidebar-width', String(width));
+        }
+      });
+    }
 
-      // localStorageに保存（ONの場合は'true'、OFFの場合は'false'）
-      localStorage.setItem('markdown-katex-enabled', newEnabled ? 'true' : 'false');
+    window.addEventListener('resize', applyLayout);
+    applyLayout();
+  })();
 
-      // ページをリロードして設定を反映
-      location.reload();
+  // エクスポート機能（右键菜单调用）
+  let isExporting = false;
+  const runExportToHtml = async function() {
+    if (isExporting) return;
+    isExporting = true;
+    try {
+      // ローカル画像をBase64に変換
+      const imageMap = await convertImagesToBase64();
+
+      // エクスポート用HTMLを生成
+      const exportHTML = await generateExportHTML(isKatexEnabled, imageMap);
+
+      // ファイル名を生成
+      const fileName = decodedPath.split('/').pop().replace(/\.(md|markdown|mkdn)$/i, '') + '.html';
+
+      // Blobを作成
+      const blob = new Blob([exportHTML], { type: 'text/html;charset=utf-8' });
+
+      // ダウンロードリンクを作成
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.style.display = 'none';
+
+      // DOMに追加してクリック
+      document.body.appendChild(a);
+      a.click();
+
+      // クリーンアップ
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+    } catch (error) {
+      alert(chrome.i18n.getMessage('exportFailed') + error.message);
+    } finally {
+      isExporting = false;
+    }
+  };
+
+  // KaTeX切り替え機能（右键菜单调用）
+  const toggleKatexRendering = function() {
+    const newEnabled = !isKatexEnabled;
+    localStorage.setItem('markdown-katex-enabled', newEnabled ? 'true' : 'false');
+    location.reload();
+  };
+
+  // ===== 自定义右键菜单（屏蔽原生菜单，统一样式） =====
+  (function initCustomContextMenu() {
+    const menuMsg = (key, fallback) => {
+      try {
+        const value = chrome.i18n.getMessage(key);
+        return value || fallback;
+      } catch (error) {
+        return fallback;
+      }
+    };
+    const menuLabels = {
+      copy: menuMsg('ctxCopy', '复制'),
+      selectAll: menuMsg('ctxSelectAll', '全选'),
+      showToc: menuMsg('ctxShowToc', '显示目录'),
+      tocDocked: menuMsg('ctxTocDocked', '停靠侧栏'),
+      tocFloatingPinned: menuMsg('ctxTocFloatingPinned', '悬浮固定'),
+      tocFloatingHover: menuMsg('ctxTocFloatingHover', '悬浮跟随'),
+      tocCollapsed: menuMsg('ctxTocCollapsed', '收起目录'),
+      print: menuMsg('ctxPrint', '打印'),
+      exportHtml: menuMsg('ctxExportHtml', '导出为 HTML'),
+      katex: menuMsg('ctxKatex', 'TeX 数学公式'),
+      themeToDark: menuMsg('ctxThemeToDark', '切换深色模式'),
+      themeToLight: menuMsg('ctxThemeToLight', '切换浅色模式')
+    };
+    const menu = document.createElement('div');
+    menu.className = 'ctx-menu';
+    menu.setAttribute('role', 'menu');
+    menu.hidden = true;
+
+    const createItem = (options) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ctx-item' + (options.className ? ' ' + options.className : '');
+      btn.setAttribute('role', options.role || 'menuitem');
+      if (options.action) btn.dataset.action = options.action;
+      if (options.icon) {
+        const icon = document.createElement('span');
+        icon.className = (options.check ? 'ctx-check' : 'ctx-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = options.icon;
+        btn.appendChild(icon);
+      }
+      const label = document.createElement('span');
+      label.className = 'ctx-label';
+      label.textContent = options.label;
+      btn.appendChild(label);
+      if (options.arrow) {
+        const arrow = document.createElement('span');
+        arrow.className = 'ctx-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '▸';
+        btn.appendChild(arrow);
+      }
+      return btn;
+    };
+    const createSeparator = () => {
+      const sep = document.createElement('div');
+      sep.className = 'ctx-sep';
+      sep.setAttribute('role', 'separator');
+      return sep;
+    };
+
+    const copyItem = createItem({ action: 'copy', label: menuLabels.copy, icon: '❐' });
+    const selectAllItem = createItem({ action: 'selectAll', label: menuLabels.selectAll, icon: '▣' });
+    const exportItem = createItem({ action: 'export', label: menuLabels.exportHtml, icon: '⬇' });
+    const printItem = createItem({ action: 'print', label: menuLabels.print, icon: '⎙' });
+    const katexItem = createItem({ action: 'katex', className: 'ctx-toggle-item', role: 'menuitemcheckbox', label: menuLabels.katex, icon: '✓', check: true });
+    katexItem.setAttribute('aria-checked', isKatexEnabled ? 'true' : 'false');
+    const themeItem = createItem({ action: 'theme', label: menuLabels.themeToDark, icon: '◐' });
+
+    const group = document.createElement('div');
+    group.className = 'ctx-group';
+    const tocParent = createItem({ label: menuLabels.showToc, icon: '☰', arrow: true });
+    tocParent.setAttribute('aria-haspopup', 'true');
+    tocParent.setAttribute('aria-expanded', 'false');
+    const submenu = document.createElement('div');
+    submenu.className = 'ctx-submenu';
+    submenu.setAttribute('role', 'menu');
+
+    const tocOptions = [
+      { key: 'docked', mode: 'docked', pinned: true, label: menuLabels.tocDocked },
+      { key: 'floating-pinned', mode: 'floating', pinned: true, label: menuLabels.tocFloatingPinned },
+      { key: 'floating-hover', mode: 'floating', pinned: false, label: menuLabels.tocFloatingHover },
+      { key: 'collapsed', mode: 'collapsed', pinned: true, label: menuLabels.tocCollapsed }
+    ];
+    tocOptions.forEach((opt) => {
+      const item = createItem({ className: 'ctx-check-item', role: 'menuitemradio', label: opt.label, icon: '✓', check: true });
+      item.dataset.tocMode = opt.mode;
+      item.dataset.tocPinned = opt.pinned ? 'true' : 'false';
+      item.dataset.tocKey = opt.key;
+      item.setAttribute('aria-checked', 'false');
+      submenu.appendChild(item);
     });
-  }
 
-  // ダークモード切り替え機能
-  const themeToggle = document.querySelector('.theme-toggle');
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function() {
-      const currentTheme = document.body.getAttribute('data-theme');
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    group.appendChild(tocParent);
+    group.appendChild(submenu);
+    menu.appendChild(copyItem);
+    menu.appendChild(selectAllItem);
+    menu.appendChild(createSeparator());
+    menu.appendChild(group);
+    menu.appendChild(createSeparator());
+    menu.appendChild(exportItem);
+    menu.appendChild(printItem);
+    menu.appendChild(katexItem);
+    menu.appendChild(themeItem);
+    document.body.appendChild(menu);
 
-      // テーマを切り替え
-      document.body.setAttribute('data-theme', newTheme);
+    const getCurrentTocKey = () => {
+      const api = window.__localMarkdownViewerToc;
+      const state = api && api.getState ? api.getState() : { mode: 'docked', pinned: true };
+      if (state.mode === 'collapsed') return 'collapsed';
+      if (state.mode === 'floating') return state.pinned ? 'floating-pinned' : 'floating-hover';
+      return 'docked';
+    };
+    const refreshTocChecks = () => {
+      const current = getCurrentTocKey();
+      submenu.querySelectorAll('.ctx-check-item').forEach((item) => {
+        const active = item.dataset.tocKey === current;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+    };
+    const updateDynamicItems = () => {
+      const sel = window.getSelection();
+      const hasSelection = !!(sel && sel.toString().length > 0);
+      copyItem.classList.toggle('disabled', !hasSelection);
+      copyItem.setAttribute('aria-disabled', hasSelection ? 'false' : 'true');
+      const themeLabel = themeItem.querySelector('.ctx-label');
+      if (themeLabel) {
+        themeLabel.textContent = document.body.getAttribute('data-theme') === 'dark'
+          ? menuLabels.themeToLight : menuLabels.themeToDark;
+      }
+      const katexActive = isKatexEnabled;
+      katexItem.classList.toggle('active', katexActive);
+      katexItem.setAttribute('aria-checked', katexActive ? 'true' : 'false');
+      refreshTocChecks();
+    };
 
-      // ボタンのアイコンを更新
-      themeToggle.textContent = newTheme === 'dark' ? '🌙' : '☀️';
-
-      // localStorageに保存
-      localStorage.setItem('markdown-theme', newTheme);
+    const SUBMENU_CLOSE_DELAY = 350;
+    let submenuCloseTimer = null;
+    const cancelSubmenuClose = () => {
+      if (submenuCloseTimer) {
+        clearTimeout(submenuCloseTimer);
+        submenuCloseTimer = null;
+      }
+    };
+    const openGroup = () => {
+      cancelSubmenuClose();
+      group.classList.add('open');
+      tocParent.setAttribute('aria-expanded', 'true');
+      submenu.classList.remove('flip');
+      submenu.style.top = '-6px';
+      const menuRect = menu.getBoundingClientRect();
+      const subWidth = submenu.offsetWidth;
+      if (window.innerWidth - menuRect.right < subWidth + 16) {
+        submenu.classList.add('flip');
+      }
+      const subRect = submenu.getBoundingClientRect();
+      let shift = 0;
+      if (subRect.bottom > window.innerHeight - 8) shift = window.innerHeight - 8 - subRect.bottom;
+      if (subRect.top + shift < 8) shift = 8 - subRect.top;
+      if (shift) submenu.style.top = (parseFloat(submenu.style.top) + shift) + 'px';
+    };
+    const closeGroup = () => {
+      cancelSubmenuClose();
+      group.classList.remove('open');
+      tocParent.setAttribute('aria-expanded', 'false');
+      submenu.classList.remove('flip');
+      submenu.style.top = '';
+    };
+    const scheduleCloseGroup = () => {
+      cancelSubmenuClose();
+      submenuCloseTimer = setTimeout(() => {
+        submenuCloseTimer = null;
+        closeGroup();
+      }, SUBMENU_CLOSE_DELAY);
+    };
+    group.addEventListener('mouseenter', openGroup);
+    group.addEventListener('mouseleave', scheduleCloseGroup);
+    submenu.addEventListener('mouseenter', cancelSubmenuClose);
+    submenu.addEventListener('mouseleave', scheduleCloseGroup);
+    tocParent.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (group.classList.contains('open')) closeGroup(); else openGroup();
     });
-  }
+
+    const fallbackCopy = (text) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (error) { /* 無視 */ }
+      document.body.removeChild(ta);
+    };
+    const copyText = (text) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    };
+    const toggleTheme = () => {
+      const current = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', next);
+      const themeBtn = document.querySelector('.theme-toggle');
+      if (themeBtn) themeBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+      try { localStorage.setItem('markdown-theme', next); } catch (error) { /* 無視 */ }
+    };
+
+    const closeMenu = () => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      closeGroup();
+    };
+    const positionMenu = (x, y) => {
+      menu.style.left = '0px';
+      menu.style.top = '0px';
+      const rect = menu.getBoundingClientRect();
+      const margin = 8;
+      const left = Math.max(margin, Math.min(x, window.innerWidth - rect.width - margin));
+      const top = Math.max(margin, Math.min(y, window.innerHeight - rect.height - margin));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    };
+
+    menu.addEventListener('click', (e) => {
+      const tocItem = e.target.closest('.ctx-check-item');
+      if (tocItem) {
+        const api = window.__localMarkdownViewerToc;
+        if (api && api.applyState) {
+          api.applyState(tocItem.dataset.tocMode, tocItem.dataset.tocPinned === 'true');
+        }
+        refreshTocChecks();
+        closeMenu();
+        return;
+      }
+      const item = e.target.closest('.ctx-item');
+      if (!item || item.classList.contains('disabled')) return;
+      const action = item.dataset.action;
+      if (action === 'copy') {
+        const sel = window.getSelection();
+        const text = sel ? sel.toString() : '';
+        if (text) copyText(text);
+        closeMenu();
+      } else if (action === 'selectAll') {
+        const target = document.querySelector('.markdown-body') || document.body;
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        closeMenu();
+      } else if (action === 'print') {
+        closeMenu();
+        window.print();
+      } else if (action === 'export') {
+        closeMenu();
+        runExportToHtml();
+      } else if (action === 'katex') {
+        closeMenu();
+        toggleKatexRendering();
+      } else if (action === 'theme') {
+        toggleTheme();
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeGroup();
+      updateDynamicItems();
+      menu.hidden = false;
+      let x = e.clientX;
+      let y = e.clientY;
+      if (!x && !y) {
+        const targetEl = e.target && e.target.getBoundingClientRect ? e.target : null;
+        const targetRect = targetEl ? targetEl.getBoundingClientRect() : null;
+        x = targetRect ? targetRect.left + 8 : 20;
+        y = targetRect ? targetRect.bottom + 4 : 20;
+      }
+      positionMenu(x, y);
+    }, true);
+    document.addEventListener('mousedown', (e) => {
+      if (!menu.hidden && !menu.contains(e.target)) closeMenu();
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        e.preventDefault();
+        closeMenu();
+      }
+    });
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('blur', closeMenu);
+    window.addEventListener('scroll', closeMenu, true);
+  })();
 
   // 重い処理を非同期化してページ表示を高速化
   // requestIdleCallbackを使用（利用可能な場合）、なければsetTimeoutで代替

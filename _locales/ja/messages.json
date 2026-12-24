@@ -11,6 +11,82 @@
     "message": "目次",
     "description": "目次（Table of Contents）のタイトル"
   },
+  "tocCollapse": {
+    "message": "目次を折りたたむ",
+    "description": "サイドバー折りたたみボタンのツールチップ"
+  },
+  "tocExpand": {
+    "message": "目次を展開",
+    "description": "目次呼び出しボタンのツールチップ"
+  },
+  "tocToggleSection": {
+    "message": "このセクションを折りたたむ／展開",
+    "description": "セクション折りたたみボタンのツールチップ"
+  },
+  "tocFloat": {
+    "message": "目次をフロート表示",
+    "description": "フロート表示に切り替える"
+  },
+  "tocDock": {
+    "message": "サイドバーに戻す",
+    "description": "通常のサイドバー表示に戻す"
+  },
+  "tocPin": {
+    "message": "フロート目次をピン留めして展開",
+    "description": "フロート目次を常に展開"
+  },
+  "tocUnpin": {
+    "message": "ピン留め解除（ホバーで展開）",
+    "description": "フロート目次のピン留めを解除"
+  },
+  "ctxCopy": {
+    "message": "コピー",
+    "description": "コンテキストメニュー：選択したテキストをコピー"
+  },
+  "ctxSelectAll": {
+    "message": "すべて選択",
+    "description": "コンテキストメニュー：本文をすべて選択"
+  },
+  "ctxShowToc": {
+    "message": "目次を表示",
+    "description": "コンテキストメニュー：目次を表示（サブオプション付き）"
+  },
+  "ctxTocDocked": {
+    "message": "サイドバーに固定",
+    "description": "コンテキストメニュー：目次をサイドバーに固定"
+  },
+  "ctxTocFloatingPinned": {
+    "message": "フローティング（固定）",
+    "description": "コンテキストメニュー：目次をフローティング表示して固定"
+  },
+  "ctxTocFloatingHover": {
+    "message": "ホバーでフローティング表示",
+    "description": "コンテキストメニュー：目次をフローティング表示し、ホバーで展開"
+  },
+  "ctxTocCollapsed": {
+    "message": "目次を隠す",
+    "description": "コンテキストメニュー：目次全体を折りたたむ"
+  },
+  "ctxPrint": {
+    "message": "印刷",
+    "description": "コンテキストメニュー：ページを印刷"
+  },
+  "ctxThemeToDark": {
+    "message": "ダークモードに切り替え",
+    "description": "コンテキストメニュー：ダークモードへ切り替え"
+  },
+  "ctxThemeToLight": {
+    "message": "ライトモードに切り替え",
+    "description": "コンテキストメニュー：ライトモードへ切り替え"
+  },
+  "ctxExportHtml": {
+    "message": "HTMLとしてエクスポート",
+    "description": "コンテキストメニュー：独立したHTMLファイルとしてエクスポート"
+  },
+  "ctxKatex": {
+    "message": "TeX数式",
+    "description": "コンテキストメニュー：KaTeX数式レンダリングの切り替え"
+  },
   "externalLink": {
     "message": "外部リンク: ",
     "description": "外部リンクのツールチップに表示されるプレフィックス"
@@ -154,6 +230,34 @@
   "changelogTitle": {
     "message": "更新履歴",
     "description": "更新履歴セクションのタイトル"
+  },
+  "changelog_1_4_1_a": {
+    "message": "ホバーでフローティング表示モードで、デスクトップ横向き時に画面左端へマウスを移動すると目次が展開されるように対応。メニュー文言「ホバーでフローティング表示」から括孤の説明を削除",
+    "description": "v1.4.1変更1"
+  },
+  "changelog_1_4_0_a": {
+    "message": "右上のエクスポート・印刷・TeX数式・ライト/ダークテーマの各ボタンをカスタム右クリックメニューに統合し、右上のフローティングボタンを廃止",
+    "description": "v1.4.0変更1"
+  },
+  "changelog_1_4_0_b": {
+    "message": "「目次を表示」サブメニューに消えるまでの遅延と透明のブリッジ領域を追加し、マウスを移動しても途中で消えなくなりました",
+    "description": "v1.4.0変更2"
+  },
+  "changelog_1_3_0_a": {
+    "message": "ブラウザ標準のコンテキストメニューを無効化し、統一スタイルのカスタム右クリックメニューを採用。「目次を表示」サブメニューからサイドバー固定・フローティング固定・ホバー表示・目次を隠す状態を切り替え可能",
+    "description": "v1.3.0変更1"
+  },
+  "changelog_1_3_0_b": {
+    "message": "左上の目次呼び出しボタンを、マウスが左上に近づいたときだけ表示し、離れると自動で隠れるように変更（エクスポートHTMLも対応）",
+    "description": "v1.3.0変更2"
+  },
+  "changelog_1_2_0_a": {
+    "message": "目次をセクション単位で折りたためるようになりました。見出しをクリックすると折りたたみ／展開とアンカー移動を同時に行います",
+    "description": "v1.2.0の変更点1"
+  },
+  "changelog_1_2_0_b": {
+    "message": "サイドバーがドッキング／折りたたみ／フロートの三态に対応。タイトルやボタンで折りたたみ・フロート表示に切り替えでき、状態は記憶されます（エクスポートHTMLも対応）",
+    "description": "v1.2.0の変更点2"
   },
   "changelog_1_1_0_a": {
     "message": "YAMLフロントマターをGitHub風のテーブルで整形表示するように対応",
