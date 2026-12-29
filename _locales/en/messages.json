@@ -400,11 +400,11 @@
     "description": "v1.6.0 editing feature editorAuthorizing"
   },
   "editorAuthorizingHint": {
-    "message": "Click “Edit file” in the browser prompt",
+    "message": "Click “Edit file” or “Save changes” in the browser prompt",
     "description": "v1.6.0 editing feature editorAuthorizingHint"
   },
   "editorSaveTimeout": {
-    "message": "Save timed out: click “Edit file” in the browser prompt, then try again",
+    "message": "Save timed out: click “Edit file” or “Save changes” in the browser prompt, then try again",
     "description": "v1.6.0 editing feature editorSaveTimeout"
   },
   "editorVerifyFailed": {
@@ -622,5 +622,9 @@
   "changelog_1_6_0_g": {
     "message": "Hardened saving: after writing, the file is read back and verified before showing Saved; when Chrome waits for the write-permission prompt the status tells you to click “Edit file”; timeouts show a clear retryable error; stored handles that no longer match the open document are discarded and you are asked to pick the original file again",
     "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
+  },
+  "changelog_1_6_0_h": {
+    "message": "Reopening a file asks for write permission again: the editor now shows “Not authorized” until you click Save and confirm “Edit file” in the browser prompt, after which autosave resumes; while waiting, the status bar tells you which button to press",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_h"
   }
 }

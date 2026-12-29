@@ -6439,6 +6439,21 @@
         reject(error);
       });
     });
+    // 権限確認ダイアログの待ち時間に、押すべきボタンをステータスへ案内する
+    const beginAuthorizeHint = () => {
+      let finished = false;
+      let shown = false;
+      const timer = setTimeout(() => {
+        if (finished) return;
+        shown = true;
+        setStatus('authorizing', EDITOR_LABELS.authorizingHint);
+      }, 1200);
+      return () => {
+        finished = true;
+        clearTimeout(timer);
+        return shown;
+      };
+    };
     const ensureHandle = async (allowPrompt) => {
       const readMtime = async (handle) => {
         try {
@@ -6455,7 +6470,9 @@
           return fileHandle;
         }
         if (allowPrompt) {
+          const endHint = beginAuthorizeHint();
           try { perm = await fileHandle.requestPermission({ mode: 'readwrite' }); } catch (error) { perm = 'denied'; }
+          if (endHint() && perm !== 'granted' && editing) setStatus(dirty ? 'dirty' : 'unauthorized');
           if (perm === 'granted') {
             handleGranted = true;
             await readMtime(fileHandle);
@@ -6469,7 +6486,11 @@
       if (nameMatches(stored)) {
         try {
           let perm = await stored.queryPermission({ mode: 'readwrite' });
-          if (perm !== 'granted' && allowPrompt) perm = await stored.requestPermission({ mode: 'readwrite' });
+          if (perm !== 'granted' && allowPrompt) {
+            const endHint = beginAuthorizeHint();
+            try { perm = await stored.requestPermission({ mode: 'readwrite' }); } catch (error) { perm = 'denied'; }
+            if (endHint() && perm !== 'granted' && editing) setStatus(dirty ? 'dirty' : 'unauthorized');
+          }
           if (perm === 'granted') {
             // 保存済みハンドルが別ファイル／消えたファイルを指している場合は使わない
             if (await handleMatchesSource(stored)) {
@@ -7657,7 +7678,7 @@
       richEl.hidden = false;
       sourceEl.hidden = true;
       toolbarEl.hidden = false;
-      setStatus('saved');
+      setStatus(handleGranted ? 'saved' : 'unauthorized');
       if (mode === 'source') setViewMode('source', false);
       setTimeout(() => {
         try { (viewMode === 'rich' ? richEl : sourceEl).focus(); } catch (error) { /* 無視 */ }
@@ -7675,7 +7696,14 @@
               const file = await stored.getFile();
               baselineMtime = file.lastModified || 0;
             } catch (error) { /* 無視 */ }
-            if (editing && dirty) setStatus('dirty');
+            if (editing) {
+              if (dirty) {
+                setStatus('dirty');
+                scheduleAutoSave();
+              } else {
+                setStatus('saved');
+              }
+            }
           }
         } catch (error) { /* 無視 */ }
       })();

@@ -400,11 +400,11 @@
     "description": "v1.6.0 编辑功能 editorAuthorizing"
   },
   "editorAuthorizingHint": {
-    "message": "请在浏览器弹窗中点击“修改文件”",
+    "message": "请在浏览器弹窗中点击“修改文件”或“保存更改”",
     "description": "v1.6.0 编辑功能 editorAuthorizingHint"
   },
   "editorSaveTimeout": {
-    "message": "保存超时：请在浏览器弹窗中点击“修改文件”后重试",
+    "message": "保存超时：请在浏览器弹窗中点击“修改文件”或“保存更改”后重试",
     "description": "v1.6.0 编辑功能 editorSaveTimeout"
   },
   "editorVerifyFailed": {
@@ -622,5 +622,9 @@
   "changelog_1_6_0_g": {
     "message": "修复保存可靠性：写入后读回校验，只有确认文件内容已更新才显示「已保存」；保存卡在浏览器授权弹窗时提示「请在浏览器弹窗中点击“修改文件”」，超时给出明确报错可重试；已存句柄与当前文档内容不一致时自动弃用并要求重新选择原文件",
     "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
+  },
+  "changelog_1_6_0_h": {
+    "message": "重新打开文件后需再次确认写入授权：进入编辑即显示「未授权保存」，点击「保存」并在浏览器弹窗中点击「修改文件」后即可保存并恢复自动保存；等待授权期间状态栏会提示点击哪个按钮",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_h"
   }
 }
