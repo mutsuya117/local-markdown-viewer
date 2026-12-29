@@ -235,6 +235,110 @@
     "message": "更新履歴",
     "description": "更新履歴セクションのタイトル"
   },
+  "editorMenuFile": {
+    "message": "ファイル",
+    "description": "v1.6.0 editor UI: editorMenuFile"
+  },
+  "editorMenuEdit": {
+    "message": "編集",
+    "description": "v1.6.0 editor UI: editorMenuEdit"
+  },
+  "editorMenuView": {
+    "message": "表示",
+    "description": "v1.6.0 editor UI: editorMenuView"
+  },
+  "editorMenuSelectAll": {
+    "message": "すべて選択",
+    "description": "v1.6.0 editor UI: editorMenuSelectAll"
+  },
+  "editorParagraphStyle": {
+    "message": "段落スタイル",
+    "description": "v1.6.0 editor UI: editorParagraphStyle"
+  },
+  "editorClearFormat": {
+    "message": "書式のクリア",
+    "description": "v1.6.0 editor UI: editorClearFormat"
+  },
+  "editorListBullet": {
+    "message": "箇条書き",
+    "description": "v1.6.0 editor UI: editorListBullet"
+  },
+  "editorListNumbered": {
+    "message": "番号付きリスト",
+    "description": "v1.6.0 editor UI: editorListNumbered"
+  },
+  "editorIndentIncrease": {
+    "message": "インデントを増やす",
+    "description": "v1.6.0 editor UI: editorIndentIncrease"
+  },
+  "editorIndentDecrease": {
+    "message": "インデントを減らす",
+    "description": "v1.6.0 editor UI: editorIndentDecrease"
+  },
+  "editorTableInsert": {
+    "message": "表を挿入",
+    "description": "v1.6.0 editor UI: editorTableInsert"
+  },
+  "editorTableEdit": {
+    "message": "表を編集",
+    "description": "v1.6.0 editor UI: editorTableEdit"
+  },
+  "editorRowAbove": {
+    "message": "上に行を挿入",
+    "description": "v1.6.0 editor UI: editorRowAbove"
+  },
+  "editorRowBelow": {
+    "message": "下に行を挿入",
+    "description": "v1.6.0 editor UI: editorRowBelow"
+  },
+  "editorColLeft": {
+    "message": "左に列を挿入",
+    "description": "v1.6.0 editor UI: editorColLeft"
+  },
+  "editorColRight": {
+    "message": "右に列を挿入",
+    "description": "v1.6.0 editor UI: editorColRight"
+  },
+  "editorDeleteRow": {
+    "message": "行を削除",
+    "description": "v1.6.0 editor UI: editorDeleteRow"
+  },
+  "editorDeleteColumn": {
+    "message": "列を削除",
+    "description": "v1.6.0 editor UI: editorDeleteColumn"
+  },
+  "editorDeleteTable": {
+    "message": "表を削除",
+    "description": "v1.6.0 editor UI: editorDeleteTable"
+  },
+  "editorStyle1": {
+    "message": "タイトル",
+    "description": "v1.6.0 editor UI: editorStyle1"
+  },
+  "editorStyle2": {
+    "message": "サブタイトル",
+    "description": "v1.6.0 editor UI: editorStyle2"
+  },
+  "editorStyle3": {
+    "message": "見出し",
+    "description": "v1.6.0 editor UI: editorStyle3"
+  },
+  "editorStyle4": {
+    "message": "小見出し",
+    "description": "v1.6.0 editor UI: editorStyle4"
+  },
+  "editorStyle5": {
+    "message": "セクション",
+    "description": "v1.6.0 editor UI: editorStyle5"
+  },
+  "editorStyle6": {
+    "message": "サブセクション",
+    "description": "v1.6.0 editor UI: editorStyle6"
+  },
+  "editorStyleBody": {
+    "message": "本文",
+    "description": "v1.6.0 editor UI: editorStyleBody"
+  },
   "changelog_1_6_0_a": {
     "message": "右クリックメニューに「ドキュメントを編集」を追加し、メモ帳風のリッチ編集で Markdown を直接編集可能に（見出し、太字/斜体/取り消し線、インラインコード/コードブロック、リスト、引用、リンク、表、区切り線、元に戻す/やり直す）。「ソースを表示」で Markdown ソース表示に切替",
     "description": "v1.6.0 編集機能 changelog_1_6_0_a"
@@ -402,6 +506,10 @@
   "editorRedo": {
     "message": "やり直す",
     "description": "v1.6.0 編集機能 editorRedo"
+  },
+  "changelog_1_6_0_d": {
+    "message": "編集画面を Windows 11 メモ帳のスタイルに刷新：タブバー、ファイル／編集／表示メニュー、H1 段落スタイルメニュー（タイトル／サブタイトル／見出し／小見出し／セクション／サブセクション／本文）、リストメニュー（箇条書き／番号付き／インデント）、太字／斜体／取り消し線／リンク、表のグリッド選択（表の編集サブメニュー付き）、書式のクリア",
+    "description": "v1.6.0 editor UI changelog_1_6_0_d"
   },
   "changelog_1_5_0_a": {
     "message": "目次パネルが内容とインデントに合わせて幅を自動調整するようになり、長い見出しは自動で折り返し、横スクロールバーが出なくなりました",

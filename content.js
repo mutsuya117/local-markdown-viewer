@@ -3983,203 +3983,486 @@
         display: none !important;
       }
     }
-    /* ===== Markdown 编辑模式（记事本式富文本编辑 + 源码视图） ===== */
+    /* ===== Markdown 编辑模式（Windows 11 记事本样式 + 源码视图） ===== */
     body.md-editor-open {
       overflow: hidden !important;
     }
     .editor-overlay {
+      --np-bg: #ffffff;
+      --np-chrome: #eef1f6;
+      --np-tab: #ffffff;
+      --np-bar: #f7f7f7;
+      --np-border: #e3e3e3;
+      --np-fg: #1b1b1b;
+      --np-fg-muted: #5d5d5d;
+      --np-fg-disabled: #a3a3a3;
+      --np-hover: rgba(0, 0, 0, 0.055);
+      --np-active: rgba(0, 0, 0, 0.09);
+      --np-menu: #ffffff;
+      --np-menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      --np-accent: #0067c0;
+      --np-accent-hover: #1975c5;
+      --np-selected: #ededed;
+      --np-code-bg: #f4f4f4;
+      --np-quote: #666666;
+      --np-table-border: #d0d0d0;
       position: fixed;
       inset: 0;
       z-index: 1800;
       display: flex;
       flex-direction: column;
-      background-color: #ffffff;
-      color: #24292f;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      background-color: var(--np-bg);
+      color: var(--np-fg);
+      font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
       font-size: 14px;
     }
     body[data-theme="dark"] .editor-overlay {
-      background-color: #0d1117;
-      color: #c9d1d9;
+      --np-bg: #202020;
+      --np-chrome: #1c1c1c;
+      --np-tab: #2b2b2b;
+      --np-bar: #272727;
+      --np-border: #3a3a3a;
+      --np-fg: #f2f2f2;
+      --np-fg-muted: #b9b9b9;
+      --np-fg-disabled: #6e6e6e;
+      --np-hover: rgba(255, 255, 255, 0.07);
+      --np-active: rgba(255, 255, 255, 0.11);
+      --np-menu: #2d2d2d;
+      --np-menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --np-accent: #2b7cd3;
+      --np-accent-hover: #3d8ee0;
+      --np-selected: #3a3a3a;
+      --np-code-bg: #2d2d2d;
+      --np-quote: #b0b0b0;
+      --np-table-border: #4a4a4a;
     }
+    /* --- 标签栏 --- */
+    .editor-tabstrip {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 7px 10px 0;
+      background-color: var(--np-chrome);
+      flex-shrink: 0;
+    }
+    .editor-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      min-width: 170px;
+      max-width: 280px;
+      padding: 0 4px 0 12px;
+      background-color: var(--np-tab);
+      border-radius: 8px 8px 0 0;
+      color: var(--np-fg);
+      font-size: 12.5px;
+      box-sizing: border-box;
+    }
+    .editor-tab-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #2f6fd0;
+    }
+    body[data-theme="dark"] .editor-tab-icon {
+      color: #6ea8ff;
+    }
+    .editor-tab-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .editor-tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--np-accent);
+      flex-shrink: 0;
+      display: none;
+    }
+    .editor-tab[data-dirty="1"] .editor-tab-dot {
+      display: block;
+    }
+    .editor-tab-close {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--np-fg-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .editor-tab-close:hover {
+      background-color: var(--np-hover);
+      color: var(--np-fg);
+    }
+    /* --- 菜单栏 + 工具栏 --- */
     .editor-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      border-bottom: 1px solid #d0d7de;
-      background-color: #f6f8fa;
+      gap: 8px;
+      height: 44px;
+      padding: 0 10px;
+      background-color: var(--np-bar);
+      border-bottom: 1px solid var(--np-border);
       flex-shrink: 0;
+      position: relative;
+      z-index: 5;
     }
-    body[data-theme="dark"] .editor-bar {
-      background-color: #161b22;
-      border-bottom-color: #30363d;
+    .editor-menubar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex: 1 1 0;
+      min-width: 0;
     }
-    .editor-filename {
-      font-weight: 600;
-      font-size: 14px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 40%;
-    }
-    .editor-status {
-      font-size: 12px;
-      padding: 2px 9px;
-      border-radius: 10px;
-      background-color: rgba(9, 105, 218, 0.1);
-      color: #0969da;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 46%;
-      flex-shrink: 1;
-    }
-    body[data-theme="dark"] .editor-status {
-      background-color: rgba(88, 166, 255, 0.12);
-      color: #58a6ff;
-    }
-    .editor-status[data-state="saved"] {
-      color: #1a7f37;
-      background-color: rgba(26, 127, 55, 0.12);
-    }
-    body[data-theme="dark"] .editor-status[data-state="saved"] {
-      color: #3fb950;
-      background-color: rgba(63, 185, 80, 0.15);
-    }
-    .editor-status[data-state="dirty"],
-    .editor-status[data-state="unauthorized"] {
-      color: #9a6700;
-      background-color: rgba(154, 103, 0, 0.12);
-    }
-    body[data-theme="dark"] .editor-status[data-state="dirty"],
-    body[data-theme="dark"] .editor-status[data-state="unauthorized"] {
-      color: #d29922;
-      background-color: rgba(210, 153, 34, 0.15);
-    }
-    .editor-status[data-state="error"] {
-      color: #cf222e;
-      background-color: rgba(207, 34, 46, 0.12);
-    }
-    body[data-theme="dark"] .editor-status[data-state="error"] {
-      color: #f85149;
-      background-color: rgba(248, 81, 73, 0.15);
-    }
-    .editor-spacer {
-      flex: 1;
-    }
-    .editor-btn {
-      padding: 4px 12px;
-      border-radius: 6px;
-      border: 1px solid #d0d7de;
-      background-color: #ffffff;
-      color: #24292f;
+    .editor-menubtn {
+      height: 30px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--np-fg);
+      font: inherit;
       font-size: 13px;
-      line-height: 1.5;
       cursor: pointer;
-      flex-shrink: 0;
+      white-space: nowrap;
     }
-    .editor-btn:hover {
-      background-color: #f3f4f6;
+    .editor-menubtn:hover {
+      background-color: var(--np-hover);
     }
-    body[data-theme="dark"] .editor-btn {
-      background-color: #21262d;
-      border-color: #30363d;
-      color: #c9d1d9;
-    }
-    body[data-theme="dark"] .editor-btn:hover {
-      background-color: #30363d;
-    }
-    .editor-btn.primary {
-      background-color: #0969da;
-      border-color: #0969da;
-      color: #ffffff;
-    }
-    .editor-btn.primary:hover {
-      background-color: #0860ca;
-    }
-    body[data-theme="dark"] .editor-btn.primary {
-      background-color: #1f6feb;
-      border-color: #1f6feb;
-      color: #ffffff;
+    .editor-menubtn[aria-expanded="true"] {
+      background-color: var(--np-active);
     }
     .editor-toolbar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 3px;
-      padding: 6px 14px;
-      border-bottom: 1px solid #d0d7de;
-      background-color: #ffffff;
-      flex-shrink: 0;
-    }
-    body[data-theme="dark"] .editor-toolbar {
-      background-color: #0d1117;
-      border-bottom-color: #30363d;
+      gap: 2px;
+      flex: 0 0 auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
     }
     .editor-toolbar[hidden] {
       display: none !important;
     }
     .editor-tool {
-      min-width: 30px;
-      height: 28px;
-      padding: 0 7px;
-      border: 1px solid transparent;
-      border-radius: 5px;
-      background-color: transparent;
-      color: inherit;
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--np-fg);
+      font: inherit;
+      font-size: 14px;
       line-height: 1;
       cursor: pointer;
-      font-family: inherit;
       white-space: nowrap;
     }
     .editor-tool:hover {
-      background-color: rgba(9, 105, 218, 0.1);
-      border-color: #d0d7de;
+      background-color: var(--np-hover);
     }
-    body[data-theme="dark"] .editor-tool:hover {
-      background-color: rgba(88, 166, 255, 0.14);
-      border-color: #30363d;
+    .editor-tool:active,
+    .editor-tool[aria-expanded="true"] {
+      background-color: var(--np-active);
     }
-    .editor-tool[data-cmd="bold"] { font-weight: 700; }
-    .editor-tool[data-cmd="italic"] { font-style: italic; }
-    .editor-tool[data-cmd="strike"] { text-decoration: line-through; }
-    .editor-tool-sep {
-      width: 1px;
-      height: 18px;
-      background-color: #d0d7de;
-      margin: 0 4px;
+    .editor-tool svg {
+      display: block;
+    }
+    .editor-tool .np-h1-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .editor-tool .np-chevron {
+      margin-left: 1px;
+      color: var(--np-fg-muted);
+      display: inline-flex;
+      align-items: center;
+    }
+    .editor-tool .np-glyph {
+      display: inline-block;
+      line-height: 1;
+      font-size: 15px;
+    }
+    .editor-tool .np-glyph.bold {
+      font-weight: 700;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    }
+    .editor-tool .np-glyph.italic {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 16px;
+    }
+    .editor-tool .np-glyph.strike {
+      text-decoration: line-through;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-weight: 500;
+    }
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .editor-status {
+      font-size: 12px;
+      color: var(--np-fg-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .editor-status[data-state="saved"] { color: #0f7b0f; }
+    body[data-theme="dark"] .editor-status[data-state="saved"] { color: #6ccb5f; }
+    .editor-status[data-state="dirty"],
+    .editor-status[data-state="unauthorized"] { color: #9d5d00; }
+    body[data-theme="dark"] .editor-status[data-state="dirty"],
+    body[data-theme="dark"] .editor-status[data-state="unauthorized"] { color: #e0a44b; }
+    .editor-status[data-state="error"] { color: #c42b1c; }
+    body[data-theme="dark"] .editor-status[data-state="error"] { color: #ff6b5e; }
+    .editor-btn {
+      height: 30px;
+      padding: 0 14px;
+      box-sizing: border-box;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background-color: var(--np-bg, #ffffff);
+      color: var(--np-fg, #1b1b1b);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
       flex-shrink: 0;
     }
-    body[data-theme="dark"] .editor-tool-sep {
-      background-color: #30363d;
+    .editor-btn:hover {
+      background-color: var(--np-hover, rgba(0, 0, 0, 0.055));
     }
+    body[data-theme="dark"] .editor-btn {
+      background-color: #2d2d2d;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f2f2f2;
+    }
+    body[data-theme="dark"] .editor-btn:hover {
+      background-color: #383838;
+    }
+    .editor-btn.primary {
+      background-color: var(--np-accent, #0067c0);
+      border-color: var(--np-accent, #0067c0);
+      color: #ffffff;
+    }
+    .editor-btn.primary:hover {
+      background-color: var(--np-accent-hover, #1975c5);
+      border-color: var(--np-accent-hover, #1975c5);
+    }
+    body[data-theme="dark"] .editor-btn.primary {
+      background-color: #2b7cd3;
+      border-color: #2b7cd3;
+      color: #ffffff;
+    }
+    body[data-theme="dark"] .editor-btn.primary:hover {
+      background-color: #3d8ee0;
+      border-color: #3d8ee0;
+    }
+    /* --- 弹出菜单 --- */
+    .np-menu {
+      position: fixed;
+      z-index: 2400;
+      min-width: 168px;
+      max-width: 360px;
+      padding: 4px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      background-color: var(--np-menu);
+      color: var(--np-fg);
+      box-shadow: var(--np-menu-shadow);
+      font-size: 13.5px;
+      font-family: inherit;
+      user-select: none;
+    }
+    .np-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 32px;
+      padding: 0 10px;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+    }
+    .np-menu-item:hover:not([disabled]) {
+      background-color: var(--np-hover);
+    }
+    .np-menu-item[disabled] {
+      color: var(--np-fg-disabled);
+      cursor: default;
+    }
+    .np-menu-item .np-shortcut {
+      margin-left: auto;
+      padding-left: 28px;
+      font-size: 12px;
+      color: var(--np-fg-muted);
+    }
+    .np-menu-item .np-check {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .np-menu-item .np-arrow {
+      margin-left: auto;
+      padding-left: 20px;
+      display: inline-flex;
+      color: var(--np-fg-muted);
+    }
+    .np-menu-sep {
+      height: 1px;
+      margin: 4px 6px;
+      background-color: var(--np-border);
+    }
+    /* 段落样式菜单（标题 / 副标题 / 节 / 小节 / 正文） */
+    .np-menu.np-style-menu {
+      min-width: 256px;
+      padding: 6px 0;
+    }
+    .np-style-item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 24px;
+      border: 0;
+      background: transparent;
+      color: var(--np-fg);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.25;
+      position: relative;
+      white-space: nowrap;
+    }
+    .np-style-item:hover {
+      background-color: var(--np-hover);
+    }
+    .np-style-item.is-active {
+      background-color: var(--np-selected);
+    }
+    .np-style-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      border-radius: 2px;
+      background-color: var(--np-accent);
+    }
+    .np-style-item[data-level="1"] { font-size: 30px; font-weight: 700; }
+    .np-style-item[data-level="2"] { font-size: 25px; font-weight: 600; color: #4a4a4a; }
+    .np-style-item[data-level="3"] { font-size: 21px; font-weight: 700; }
+    .np-style-item[data-level="4"] { font-size: 17px; font-weight: 600; }
+    .np-style-item[data-level="5"] { font-size: 15px; font-weight: 600; }
+    .np-style-item[data-level="6"] { font-size: 14px; font-weight: 600; }
+    .np-style-item[data-level="0"] { font-size: 14px; font-weight: 400; }
+    body[data-theme="dark"] .np-style-item[data-level="2"] { color: #cfcfcf; }
+    /* 表格选择网格 */
+    .np-menu.np-table-menu {
+      padding: 12px 12px 6px;
+      min-width: 0;
+      background-color: #f3f3f3;
+    }
+    body[data-theme="dark"] .np-menu.np-table-menu {
+      background-color: #2c2c2c;
+    }
+    .np-table-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 28px);
+      gap: 6px;
+      padding: 2px 2px 12px;
+    }
+    .np-table-cell {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      box-sizing: border-box;
+      border: 1px solid #8f8f8f;
+      border-radius: 4px;
+      background-color: transparent;
+      cursor: pointer;
+    }
+    body[data-theme="dark"] .np-table-cell {
+      border-color: #8a8a8a;
+    }
+    .np-table-cell.is-sel {
+      background-color: rgba(0, 103, 192, 0.22);
+      border-color: var(--np-accent);
+    }
+    body[data-theme="dark"] .np-table-cell.is-sel {
+      background-color: rgba(110, 168, 255, 0.28);
+      border-color: #6ea8ff;
+    }
+    /* --- 正文编辑区 --- */
     .editor-scroll {
       flex: 1;
       min-height: 0;
       overflow: auto;
+      background-color: var(--np-bg);
     }
     .editor-rich {
       box-sizing: border-box;
       min-height: 100%;
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 26px 36px 96px;
+      max-width: none;
+      margin: 0;
+      padding: 18px 28px 96px;
       outline: none;
       background-color: transparent;
-      color: inherit;
-      caret-color: currentColor;
+      color: var(--np-fg);
+      caret-color: var(--np-fg);
       word-wrap: break-word;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.65;
     }
     .editor-rich[hidden],
     .editor-source[hidden] {
       display: none !important;
     }
     .editor-rich .wys-block {
-      margin: 0 0 10px;
-      padding: 2px 4px;
-      border-radius: 4px;
+      margin: 0 0 8px;
+      padding: 0;
+      border-radius: 0;
     }
     .editor-rich .wys-block:focus {
       outline: none;
@@ -4190,13 +4473,87 @@
     .editor-rich > .wys-block > :last-child {
       margin-bottom: 0;
     }
+    .editor-rich h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 18px 0 10px;
+      padding: 0;
+      border: 0;
+    }
+    .editor-rich h2 {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 16px 0 9px;
+      padding: 0;
+      border: 0;
+    }
+    .editor-rich h3 {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 14px 0 8px;
+      padding: 0;
+      border: 0;
+    }
+    .editor-rich h4 { font-size: 17px; font-weight: 600; margin: 12px 0 7px; }
+    .editor-rich h5 { font-size: 15px; font-weight: 600; margin: 12px 0 6px; }
+    .editor-rich h6 { font-size: 14px; font-weight: 600; margin: 12px 0 6px; color: var(--np-fg-muted); }
+    .editor-rich p { margin: 0 0 10px; }
+    .editor-rich ul,
+    .editor-rich ol { margin: 0 0 10px; padding-left: 28px; }
+    .editor-rich li { margin: 2px 0; }
+    .editor-rich blockquote {
+      margin: 0 0 10px;
+      padding: 2px 0 2px 12px;
+      border-left: 3px solid var(--np-border);
+      color: var(--np-quote);
+      font-style: normal;
+      background: transparent;
+    }
+    .editor-rich code {
+      font-family: Consolas, "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92em;
+      background-color: var(--np-code-bg);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
     .editor-rich pre {
+      background-color: var(--np-code-bg);
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow: auto;
       white-space: pre-wrap;
+    }
+    .editor-rich pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13.5px;
     }
     .editor-rich table {
       display: table;
       width: auto;
       max-width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+    }
+    .editor-rich th,
+    .editor-rich td {
+      border: 1px solid var(--np-table-border);
+      padding: 6px 12px;
+    }
+    .editor-rich th {
+      background-color: var(--np-code-bg);
+      font-weight: 600;
+    }
+    .editor-rich hr {
+      border: 0;
+      border-top: 1px solid var(--np-border);
+      margin: 16px 0;
+    }
+    .editor-rich a {
+      color: var(--np-accent);
     }
     .editor-source {
       display: block;
@@ -4205,17 +4562,19 @@
       height: 100%;
       min-height: 100%;
       margin: 0;
-      padding: 24px 36px 96px;
+      padding: 18px 28px 96px;
       border: 0;
       outline: none;
       resize: none;
       background-color: transparent;
-      color: inherit;
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      color: var(--np-fg);
+      font-family: Consolas, "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 14px;
       line-height: 1.65;
       tab-size: 2;
+      caret-color: var(--np-fg);
     }
+    /* --- 弹窗 --- */
     .editor-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -4227,21 +4586,21 @@
       padding: 20px;
     }
     .editor-modal {
-      min-width: 280px;
+      min-width: 300px;
       max-width: 440px;
       box-sizing: border-box;
-      padding: 18px 20px 16px;
-      border-radius: 10px;
+      padding: 20px 22px 18px;
+      border-radius: 8px;
       background-color: #ffffff;
-      color: #24292f;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      color: #1b1b1b;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.30);
+      font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
       font-size: 14px;
     }
     body[data-theme="dark"] .editor-modal {
-      background-color: #161b22;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
+      background-color: #2b2b2b;
+      color: #f2f2f2;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .editor-modal-msg {
       margin: 0 0 12px;
@@ -4253,23 +4612,25 @@
       width: 100%;
       margin: 0 0 14px;
       padding: 7px 9px;
-      border: 1px solid #d0d7de;
-      border-radius: 6px;
-      background-color: transparent;
-      color: inherit;
+      border: 1px solid #c9c9c9;
+      border-radius: 4px;
+      background-color: #ffffff;
+      color: #1b1b1b;
       font-size: 14px;
       font-family: inherit;
       outline: none;
     }
     .editor-modal-input:focus {
-      border-color: #0969da;
-      box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.2);
+      border-color: #0067c0;
+      box-shadow: 0 0 0 2px rgba(0, 103, 192, 0.2);
     }
     body[data-theme="dark"] .editor-modal-input {
-      border-color: #30363d;
+      background-color: #1f1f1f;
+      border-color: #4a4a4a;
+      color: #f2f2f2;
     }
     body[data-theme="dark"] .editor-modal-input:focus {
-      border-color: #58a6ff;
+      border-color: #6ea8ff;
     }
     .editor-modal-actions {
       display: flex;
@@ -5232,31 +5593,51 @@
       cancel: editorMsg('editorCancel', '取消'),
       linkPrompt: editorMsg('editorLinkPrompt', '链接地址'),
       tableHeader: editorMsg('editorTableHeader', '表头'),
-      tableCell: editorMsg('editorTableCell', '内容')
+      tableCell: editorMsg('editorTableCell', '内容'),
+      fileMenu: editorMsg('editorMenuFile', '文件'),
+      editMenu: editorMsg('editorMenuEdit', '编辑'),
+      viewMenu: editorMsg('editorMenuView', '查看'),
+      selectAll: editorMsg('editorMenuSelectAll', '全选'),
+      viewRich: editorMsg('ctxRichView', '所见即所得'),
+      viewSource: editorMsg('ctxViewSource', '查看源码'),
+      paragraphStyle: editorMsg('editorParagraphStyle', '段落样式'),
+      clearFormat: editorMsg('editorClearFormat', '清除格式'),
+      listBullet: editorMsg('editorListBullet', '项目符号列表'),
+      listNumbered: editorMsg('editorListNumbered', '编号列表'),
+      indentIncrease: editorMsg('editorIndentIncrease', '增加缩进量'),
+      indentDecrease: editorMsg('editorIndentDecrease', '减少缩进量'),
+      tableInsert: editorMsg('editorTableInsert', '插入表'),
+      tableEdit: editorMsg('editorTableEdit', '编辑表'),
+      rowAbove: editorMsg('editorRowAbove', '在上方插入行'),
+      rowBelow: editorMsg('editorRowBelow', '在下方插入行'),
+      colLeft: editorMsg('editorColLeft', '在左侧插入列'),
+      colRight: editorMsg('editorColRight', '在右侧插入列'),
+      delRow: editorMsg('editorDeleteRow', '删除行'),
+      delCol: editorMsg('editorDeleteColumn', '删除列'),
+      delTable: editorMsg('editorDeleteTable', '删除表格'),
+      styleNames: {
+        0: editorMsg('editorStyleBody', '正文'),
+        1: editorMsg('editorStyle1', '标题'),
+        2: editorMsg('editorStyle2', '副标题'),
+        3: editorMsg('editorStyle3', '标题'),
+        4: editorMsg('editorStyle4', '副标题'),
+        5: editorMsg('editorStyle5', '节'),
+        6: editorMsg('editorStyle6', '小节')
+      }
     };
-    const TOOLBAR_DEFS = [
-      { cmd: 'h1', icon: 'H1', title: editorMsg('editorH1', '一级标题') },
-      { cmd: 'h2', icon: 'H2', title: editorMsg('editorH2', '二级标题') },
-      { cmd: 'h3', icon: 'H3', title: editorMsg('editorH3', '三级标题') },
-      { cmd: 'p', icon: '¶', title: editorMsg('editorParagraph', '正文') },
-      { sep: true },
-      { cmd: 'bold', icon: 'B', title: editorMsg('editorBold', '加粗') },
-      { cmd: 'italic', icon: 'I', title: editorMsg('editorItalic', '斜体') },
-      { cmd: 'strike', icon: 'S', title: editorMsg('editorStrike', '删除线') },
-      { cmd: 'code', icon: '</>', title: editorMsg('editorInlineCode', '行内代码') },
-      { cmd: 'codeblock', icon: '{ }', title: editorMsg('editorCodeBlock', '代码块') },
-      { sep: true },
-      { cmd: 'ul', icon: '•≡', title: editorMsg('editorBulletList', '无序列表') },
-      { cmd: 'ol', icon: '1≡', title: editorMsg('editorNumberedList', '有序列表') },
-      { cmd: 'quote', icon: '❝', title: editorMsg('editorQuote', '引用') },
-      { sep: true },
-      { cmd: 'link', icon: '⛓', title: editorMsg('editorLink', '插入链接') },
-      { cmd: 'table', icon: '⊞', title: editorMsg('editorTable', '插入表格') },
-      { cmd: 'hr', icon: '—', title: editorMsg('editorHr', '插入分割线') },
-      { sep: true },
-      { cmd: 'undo', icon: '↶', title: editorMsg('editorUndo', '撤销') },
-      { cmd: 'redo', icon: '↷', title: editorMsg('editorRedo', '重做') }
-    ];
+    const TABLE_GRID_COLS = 5;
+    const TABLE_GRID_ROWS = 6;
+    const ICON = {
+      chevron: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6 3.3 5 6.7l3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      arrow: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.3 1.6 6.7 5 3.3 8.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      check: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7.4 5.4 10.6 11.8 3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      list: '<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="3.2" cy="4.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="3.2" cy="9" r="1.05" fill="currentColor" stroke="none"/><circle cx="3.2" cy="13.4" r="1.05" fill="currentColor" stroke="none"/><path d="M6.8 4.6h8M6.8 9h8M6.8 13.4h8"/></svg>',
+      link: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07l-1.42 1.42"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07l1.42-1.42"/></svg>',
+      table: '<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="1.6"/><path d="M2 7.2h14M2 11h14M7 3v12M11.5 3v12"/></svg>',
+      clear: '<svg width="20" height="18" viewBox="0 0 20 18" fill="none" aria-hidden="true"><text x="0.5" y="13" font-size="12" font-weight="600" fill="currentColor" font-family="Segoe UI, Microsoft YaHei UI, sans-serif">Ab</text><path d="M12.8 15.4 15.7 12.5l2.3 2.3-2.6 2.6h-2.3z" fill="currentColor"/></svg>',
+      tab: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="1.6" width="11.6" height="12.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 5.3h6M5 8h6M5 10.7h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+      close: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
+    };
 
     const currentFileName = decodedPath.split('/').pop();
     const BLOCK_TAGS = ['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'TABLE', 'HR', 'SECTION', 'ARTICLE', 'FIGURE', 'FIGCAPTION', 'DL', 'DT', 'DD'];
@@ -5305,6 +5686,15 @@
     let queuedGesture = false;
     let savePromise = null;
     let modalEl = null;
+    let tabEl = null;
+    let openMenus = [];
+    let openMenuKey = null;
+    let openMenuTrigger = null;
+    let submenuEl = null;
+    let tableSel = { rows: 1, cols: 1 };
+    let menuScrollTop = 0;
+    let menuWinW = 0;
+    let menuWinH = 0;
 
     // ---- モーダルダイアログ ----
     const showModal = (options) => new Promise((resolve) => {
@@ -5716,6 +6106,7 @@
 
     // ---- ステータス表示・自動保存 ----
     const setStatus = (state, detail) => {
+      if (tabEl) tabEl.dataset.dirty = state === 'saved' ? '0' : '1';
       if (!statusEl) return;
       statusEl.dataset.state = state;
       if (state === 'saved') statusEl.textContent = EDITOR_LABELS.saved;
@@ -6046,13 +6437,16 @@
       } catch (error) { /* 無視 */ }
       afterCommand();
     };
-    const insertTable = () => {
+    const insertTable = (rows, cols) => {
+      if (!editing || viewMode !== 'rich' || !richEl) return;
+      const rCount = Math.max(1, Math.min(TABLE_GRID_ROWS, rows || 2));
+      const cCount = Math.max(1, Math.min(TABLE_GRID_COLS, cols || 2));
       richEl.focus();
       const wrap = findCurrentWrapper();
       const table = document.createElement('table');
       const thead = document.createElement('thead');
       const trh = document.createElement('tr');
-      for (let i = 1; i <= 2; i++) {
+      for (let i = 1; i <= cCount; i++) {
         const th = document.createElement('th');
         th.textContent = EDITOR_LABELS.tableHeader + ' ' + i;
         trh.appendChild(th);
@@ -6060,26 +6454,243 @@
       thead.appendChild(trh);
       table.appendChild(thead);
       const tbody = document.createElement('tbody');
-      const trb = document.createElement('tr');
-      for (let i = 1; i <= 2; i++) {
-        const td = document.createElement('td');
-        td.textContent = EDITOR_LABELS.tableCell;
-        trb.appendChild(td);
+      for (let r = 1; r < rCount; r++) {
+        const trb = document.createElement('tr');
+        for (let i = 1; i <= cCount; i++) {
+          const td = document.createElement('td');
+          td.appendChild(document.createElement('br'));
+          trb.appendChild(td);
+        }
+        tbody.appendChild(trb);
       }
-      tbody.appendChild(trb);
       table.appendChild(tbody);
-      const target = wrap || richEl;
-      target.appendChild(table);
-      const para = document.createElement('p');
-      para.appendChild(document.createElement('br'));
-      target.appendChild(para);
+      const block = document.createElement('div');
+      block.className = 'wys-block';
+      block.appendChild(table);
+      block.dataset.md = '';
+      block.dataset.trail = '';
+      block.dataset.snapHtml = '__new__';
+      if (wrap && wrap.parentNode === richEl) richEl.insertBefore(block, wrap.nextSibling);
+      else richEl.appendChild(block);
+      let after = block.nextElementSibling;
+      if (!after) {
+        after = document.createElement('div');
+        after.className = 'wys-block';
+        after.innerHTML = '<p><br></p>';
+        after.dataset.md = '';
+        after.dataset.trail = '';
+        after.dataset.snapHtml = after.innerHTML;
+        richEl.appendChild(after);
+      }
       const sel = window.getSelection();
       const r = document.createRange();
-      r.selectNodeContents(trh.querySelector('th'));
+      r.selectNodeContents(trh.firstChild);
       sel.removeAllRanges();
       sel.addRange(r);
       richEl.focus();
       afterCommand();
+    };
+    const selectionInside = (selector) => {
+      if (!richEl) return false;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return false;
+      let n = sel.getRangeAt(0).startContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      while (n && n !== richEl) {
+        if (n.nodeType === 1 && n.matches && n.matches(selector)) return true;
+        n = n.parentElement;
+      }
+      return false;
+    };
+    const nearestListTag = () => {
+      if (!richEl) return '';
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return '';
+      let n = sel.getRangeAt(0).startContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      while (n && n !== richEl) {
+        if (n.tagName === 'UL' || n.tagName === 'OL') return n.tagName;
+        n = n.parentElement;
+      }
+      return '';
+    };
+    const findCurrentCell = () => {
+      if (!richEl) return null;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      let n = sel.getRangeAt(0).startContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      while (n && n !== richEl) {
+        if (n.tagName === 'TD' || n.tagName === 'TH') return n;
+        n = n.parentElement;
+      }
+      return null;
+    };
+    const findCurrentTable = () => {
+      const cell = findCurrentCell();
+      let n = cell ? cell.parentElement : null;
+      while (n && n !== richEl) {
+        if (n.tagName === 'TABLE') return n;
+        n = n.parentElement;
+      }
+      return null;
+    };
+    const getBlockLevel = () => {
+      if (!richEl) return 0;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return 0;
+      let n = sel.getRangeAt(0).startContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      while (n && n !== richEl) {
+        if (/^H[1-6]$/.test(n.tagName)) return parseInt(n.tagName.charAt(1), 10);
+        if (n.tagName === 'P' || n.tagName === 'LI' || n.tagName === 'BLOCKQUOTE') return 0;
+        n = n.parentElement;
+      }
+      return 0;
+    };
+    const tableOp = (op) => {
+      const cell = findCurrentCell();
+      const table = findCurrentTable();
+      if (!cell || !table || !richEl) return;
+      const tr = cell.parentElement;
+      const cellIndex = Array.prototype.indexOf.call(tr.children, cell);
+      if (op === 'rowAbove' || op === 'rowBelow') {
+        const isHead = tr.parentElement && tr.parentElement.tagName === 'THEAD';
+        const newRow = document.createElement('tr');
+        const count = tr.children.length;
+        for (let i = 0; i < count; i++) {
+          const c = document.createElement(isHead ? 'th' : 'td');
+          if (isHead) c.textContent = EDITOR_LABELS.tableHeader + ' ' + (i + 1);
+          newRow.appendChild(c);
+        }
+        if (op === 'rowAbove') tr.parentNode.insertBefore(newRow, tr);
+        else tr.parentNode.insertBefore(newRow, tr.nextSibling);
+      } else if (op === 'colLeft' || op === 'colRight') {
+        const rows = Array.prototype.slice.call(table.querySelectorAll('tr'));
+        rows.forEach((row) => {
+          if (!row.children.length) return;
+          const refIdx = Math.min(cellIndex, row.children.length - 1);
+          const isHead = row.children[refIdx].tagName === 'TH';
+          const c = document.createElement(isHead ? 'th' : 'td');
+          if (isHead) c.textContent = EDITOR_LABELS.tableHeader + ' ' + (row.children.length + 1);
+          const at = op === 'colLeft' ? Math.min(cellIndex, row.children.length) : Math.min(cellIndex + 1, row.children.length);
+          row.insertBefore(c, row.children[at] || null);
+        });
+      } else if (op === 'delRow') {
+        tr.parentNode.removeChild(tr);
+        if (!table.querySelector('tr') && table.parentNode) table.parentNode.removeChild(table);
+      } else if (op === 'delCol') {
+        const rows = Array.prototype.slice.call(table.querySelectorAll('tr'));
+        rows.forEach((row) => { const c = row.children[cellIndex]; if (c) row.removeChild(c); });
+        if (!table.querySelector('th, td') && table.parentNode) table.parentNode.removeChild(table);
+      } else if (op === 'delTable') {
+        if (table.parentNode) table.parentNode.removeChild(table);
+      }
+      try { richEl.focus(); } catch (error) { /* 無視 */ }
+      afterCommand();
+    };
+    const clearFormatting = () => {
+      if (!editing || viewMode !== 'rich' || !richEl) return;
+      richEl.focus();
+      try { document.execCommand('removeFormat', false, null); } catch (error) { /* 無視 */ }
+      if (getBlockLevel() > 0 || selectionInside('blockquote')) {
+        try { document.execCommand('formatBlock', false, '<p>'); } catch (error) { /* 無視 */ }
+      }
+      afterCommand();
+    };
+    const findCurrentListItem = () => {
+      if (!richEl) return null;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      let n = sel.getRangeAt(0).startContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      while (n && n !== richEl) {
+        if (n.tagName === 'LI') return n;
+        n = n.parentElement;
+      }
+      return null;
+    };
+    const setListType = (tagName) => {
+      const li = findCurrentListItem();
+      if (!li) return;
+      const list = li.parentElement;
+      if (!list || (list.tagName !== 'UL' && list.tagName !== 'OL') || !list.parentNode) return;
+      let caretHost = li;
+      if (list.tagName === tagName) {
+        const parent = list.parentNode;
+        const items = Array.prototype.slice.call(list.children);
+        const frag = document.createDocumentFragment();
+        items.forEach((item) => {
+          if (item.tagName !== 'LI') { frag.appendChild(item); return; }
+          const p = document.createElement('p');
+          while (item.firstChild) {
+            const child = item.firstChild;
+            if (child.nodeType === 1 && (child.tagName === 'UL' || child.tagName === 'OL')) break;
+            p.appendChild(child);
+          }
+          if (!p.childNodes.length) p.appendChild(document.createElement('br'));
+          frag.appendChild(p);
+          while (item.firstChild) frag.appendChild(item.firstChild);
+        });
+        parent.replaceChild(frag, list);
+        caretHost = null;
+      } else {
+        const replacement = document.createElement(tagName.toLowerCase());
+        while (list.firstChild) replacement.appendChild(list.firstChild);
+        list.parentNode.replaceChild(replacement, list);
+      }
+      try {
+        const sel = window.getSelection();
+        if (caretHost) {
+          const range = document.createRange();
+          range.selectNodeContents(caretHost);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } else if (sel) {
+          sel.removeAllRanges();
+        }
+      } catch (error) { /* 無視 */ }
+      richEl.focus();
+    };
+    const changeListIndent = (outdent) => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !richEl) return;
+      let n = sel.getRangeAt(0).startContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      let li = null;
+      while (n && n !== richEl) {
+        if (n.tagName === 'LI') { li = n; break; }
+        n = n.parentElement;
+      }
+      if (!li) return;
+      const list = li.parentElement;
+      if (!list || (list.tagName !== 'UL' && list.tagName !== 'OL')) return;
+      if (outdent) {
+        const parentLi = list.parentElement;
+        if (!parentLi || parentLi.tagName !== 'LI') return;
+        const outerList = parentLi.parentElement;
+        if (!outerList) return;
+        outerList.insertBefore(li, parentLi.nextSibling);
+        if (!list.children.length && list.parentNode) list.parentNode.removeChild(list);
+      } else {
+        const prev = li.previousElementSibling;
+        if (!prev || prev.tagName !== 'LI') return;
+        let nested = prev.lastElementChild;
+        if (!nested || (nested.tagName !== 'UL' && nested.tagName !== 'OL')) {
+          nested = document.createElement(list.tagName.toLowerCase());
+          prev.appendChild(nested);
+        }
+        nested.appendChild(li);
+      }
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(li);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (error) { /* 無視 */ }
+      richEl.focus();
     };
     const runCommand = (cmd) => {
       if (!editing || viewMode !== 'rich' || !richEl) return;
@@ -6092,51 +6703,353 @@
         if (cmd === 'bold') document.execCommand('bold', false, null);
         else if (cmd === 'italic') document.execCommand('italic', false, null);
         else if (cmd === 'strike') document.execCommand('strikeThrough', false, null);
-        else if (cmd === 'ul') document.execCommand('insertUnorderedList', false, null);
-        else if (cmd === 'ol') document.execCommand('insertOrderedList', false, null);
-        else if (cmd === 'h1' || cmd === 'h2' || cmd === 'h3') document.execCommand('formatBlock', false, '<' + cmd + '>');
+        else if (cmd === 'ul') setListType('UL');
+        else if (cmd === 'ol') setListType('OL');
+        else if (cmd === 'indent') changeListIndent(false);
+        else if (cmd === 'outdent') changeListIndent(true);
+        else if (/^h[1-6]$/.test(cmd)) document.execCommand('formatBlock', false, '<' + cmd + '>');
         else if (cmd === 'p') document.execCommand('formatBlock', false, '<p>');
         else if (cmd === 'quote') {
-          const sel = window.getSelection();
-          let insideQuote = false;
-          if (sel && sel.rangeCount) {
-            let n = sel.getRangeAt(0).startContainer;
-            n = n.nodeType === 1 ? n : n.parentElement;
-            while (n && n !== richEl) { if (n.tagName === 'BLOCKQUOTE') { insideQuote = true; break; } n = n.parentElement; }
-          }
-          document.execCommand('formatBlock', false, insideQuote ? '<p>' : '<blockquote>');
+          const inside = selectionInside('blockquote');
+          document.execCommand('formatBlock', false, inside ? '<p>' : '<blockquote>');
         }
         else if (cmd === 'undo') document.execCommand('undo', false, null);
         else if (cmd === 'redo') document.execCommand('redo', false, null);
         else if (cmd === 'code') toggleInlineCode();
         else if (cmd === 'codeblock') convertToCodeBlock();
         else if (cmd === 'link') { insertLink(); return; }
-        else if (cmd === 'table') { insertTable(); return; }
         else if (cmd === 'hr') document.execCommand('insertHorizontalRule', false, null);
       } catch (error) { /* 無視 */ }
       afterCommand();
     };
-
-    // ---- 视图切换（リッチ / ソース） ----
+    // ---- 表示切替（リッチ / ソース） ----
     const setViewMode = (next, skipSync) => {
       if (!editing || !richEl || !sourceEl) return;
       const prev = viewMode;
       if (next === prev && !skipSync) return;
+      closeMenus();
       if (next === 'source') {
         if (prev === 'rich' || skipSync) sourceEl.value = serializeRich();
         viewMode = 'source';
         richEl.hidden = true;
         sourceEl.hidden = false;
-        toolbarEl.hidden = true;
+        if (toolbarEl) toolbarEl.hidden = true;
         setTimeout(() => { try { sourceEl.focus(); } catch (error) { /* 無視 */ } }, 0);
       } else {
         if (prev === 'source' || skipSync) buildRichContent(sourceEl.value);
         viewMode = 'rich';
         sourceEl.hidden = true;
         richEl.hidden = false;
-        toolbarEl.hidden = false;
+        if (toolbarEl) toolbarEl.hidden = false;
         setTimeout(() => { try { richEl.focus(); } catch (error) { /* 無視 */ } }, 0);
       }
+    };
+
+    // ---- 记事本式メニュー ----
+    const closeMenus = () => {
+      openMenus.forEach((m) => { if (m && m.parentNode) m.parentNode.removeChild(m); });
+      openMenus = [];
+      submenuEl = null;
+      if (openMenuTrigger) {
+        openMenuTrigger.setAttribute('aria-expanded', 'false');
+        openMenuTrigger = null;
+      }
+      openMenuKey = null;
+    };
+    const markTrigger = (btn) => {
+      menuScrollTop = scrollEl ? scrollEl.scrollTop : 0;
+      menuWinW = window.innerWidth;
+      menuWinH = window.innerHeight;
+      openMenuTrigger = btn;
+      if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', 'true');
+    };
+    const placeMenu = (menu, rect, alignRight) => {
+      menu.style.left = '0px';
+      menu.style.top = '0px';
+      const mw = menu.offsetWidth;
+      const mh = menu.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left = alignRight ? rect.right - mw : rect.left;
+      let top = rect.bottom + 4;
+      if (left + mw > vw - 8) left = vw - mw - 8;
+      if (left < 8) left = 8;
+      if (top + mh > vh - 8) top = Math.max(8, rect.top - mh - 4);
+      menu.style.left = Math.round(left) + 'px';
+      menu.style.top = Math.round(top) + 'px';
+    };
+    const createMenuItem = (opts) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'np-menu-item';
+      btn.setAttribute('role', 'menuitem');
+      if (opts.checked) {
+        const chk = document.createElement('span');
+        chk.className = 'np-check';
+        chk.innerHTML = ICON.check;
+        btn.appendChild(chk);
+      }
+      const lbl = document.createElement('span');
+      lbl.textContent = opts.label;
+      btn.appendChild(lbl);
+      if (opts.shortcut) {
+        const sc = document.createElement('span');
+        sc.className = 'np-shortcut';
+        sc.textContent = opts.shortcut;
+        btn.appendChild(sc);
+      }
+      if (opts.arrow) {
+        const ar = document.createElement('span');
+        ar.className = 'np-arrow';
+        ar.innerHTML = ICON.arrow;
+        btn.appendChild(ar);
+      }
+      if (opts.disabled) btn.disabled = true;
+      btn.addEventListener('mousedown', (e) => { e.preventDefault(); });
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (btn.disabled) return;
+        if (opts.onClick) { opts.onClick(btn); return; }
+        closeMenus();
+        if (opts.action) opts.action();
+      });
+      return btn;
+    };
+    const selectAllContent = () => {
+      if (viewMode === 'source' && sourceEl) {
+        sourceEl.focus();
+        sourceEl.select();
+        return;
+      }
+      if (!richEl) return;
+      richEl.focus();
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(richEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (error) { /* 無視 */ }
+    };
+    const openTopMenu = (key, btn) => {
+      if (openMenuKey === key) { closeMenus(); return; }
+      closeMenus();
+      const richDisabled = viewMode !== 'rich';
+      const defs = {
+        file: [
+          { label: EDITOR_LABELS.save, shortcut: 'Ctrl+S', action: () => saveNow(true) },
+          { sep: true },
+          { label: EDITOR_LABELS.exit, action: () => exitEditor() }
+        ],
+        edit: [
+          { label: editorMsg('editorUndo', '撤销'), shortcut: 'Ctrl+Z', disabled: richDisabled, action: () => runCommand('undo') },
+          { label: editorMsg('editorRedo', '重做'), shortcut: 'Ctrl+Y', disabled: richDisabled, action: () => runCommand('redo') },
+          { sep: true },
+          { label: EDITOR_LABELS.selectAll, shortcut: 'Ctrl+A', action: selectAllContent },
+          { sep: true },
+          { label: editorMsg('editorInlineCode', '行内代码'), disabled: richDisabled, action: () => runCommand('code') },
+          { label: editorMsg('editorCodeBlock', '代码块'), disabled: richDisabled, action: () => runCommand('codeblock') },
+          { label: editorMsg('editorQuote', '引用'), disabled: richDisabled, action: () => runCommand('quote') },
+          { label: editorMsg('editorHr', '插入分割线'), disabled: richDisabled, action: () => runCommand('hr') }
+        ],
+        view: [
+          { label: EDITOR_LABELS.viewRich, checked: viewMode === 'rich', action: () => setViewMode('rich') },
+          { label: EDITOR_LABELS.viewSource, checked: viewMode === 'source', action: () => setViewMode('source') }
+        ]
+      }[key] || [];
+      const menu = document.createElement('div');
+      menu.className = 'np-menu';
+      menu.setAttribute('role', 'menu');
+      defs.forEach((def) => {
+        if (def.sep) {
+          const sep = document.createElement('div');
+          sep.className = 'np-menu-sep';
+          menu.appendChild(sep);
+          return;
+        }
+        menu.appendChild(createMenuItem(def));
+      });
+      overlay.appendChild(menu);
+      openMenus = [menu];
+      openMenuKey = key;
+      markTrigger(btn);
+      placeMenu(menu, btn.getBoundingClientRect(), false);
+    };
+    const STYLE_ITEMS = [
+      { level: 1, tag: 'h1' }, { level: 2, tag: 'h2' }, { level: 3, tag: 'h3' },
+      { level: 4, tag: 'h4' }, { level: 5, tag: 'h5' }, { level: 6, tag: 'h6' },
+      { level: 0, tag: 'p' }
+    ];
+    const applyBlockTag = (tag) => {
+      if (!richEl) return;
+      richEl.focus();
+      try { document.execCommand('formatBlock', false, '<' + tag + '>'); } catch (error) { /* 無視 */ }
+      afterCommand();
+    };
+    const openStyleMenu = (btn) => {
+      if (openMenuKey === 'style') { closeMenus(); return; }
+      closeMenus();
+      const current = getBlockLevel();
+      const menu = document.createElement('div');
+      menu.className = 'np-menu np-style-menu';
+      menu.setAttribute('role', 'menu');
+      STYLE_ITEMS.forEach((item) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'np-style-item' + (item.level === current ? ' is-active' : '');
+        b.dataset.level = String(item.level);
+        b.textContent = EDITOR_LABELS.styleNames[item.level];
+        b.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          closeMenus();
+          applyBlockTag(item.tag);
+        });
+        menu.appendChild(b);
+      });
+      overlay.appendChild(menu);
+      openMenus = [menu];
+      openMenuKey = 'style';
+      markTrigger(btn);
+      placeMenu(menu, btn.getBoundingClientRect(), false);
+    };
+    const openListMenu = (btn) => {
+      if (openMenuKey === 'list') { closeMenus(); return; }
+      closeMenus();
+      const listTag = nearestListTag();
+      const defs = [
+        { label: EDITOR_LABELS.listBullet, checked: listTag === 'UL', action: () => runCommand('ul') },
+        { label: EDITOR_LABELS.listNumbered, checked: listTag === 'OL', action: () => runCommand('ol') },
+        { sep: true },
+        { label: EDITOR_LABELS.indentIncrease, disabled: !listTag, action: () => runCommand('indent') },
+        { label: EDITOR_LABELS.indentDecrease, disabled: !listTag, action: () => runCommand('outdent') }
+      ];
+      const menu = document.createElement('div');
+      menu.className = 'np-menu';
+      menu.setAttribute('role', 'menu');
+      defs.forEach((def) => {
+        if (def.sep) {
+          const sep = document.createElement('div');
+          sep.className = 'np-menu-sep';
+          menu.appendChild(sep);
+          return;
+        }
+        menu.appendChild(createMenuItem(def));
+      });
+      overlay.appendChild(menu);
+      openMenus = [menu];
+      openMenuKey = 'list';
+      markTrigger(btn);
+      placeMenu(menu, btn.getBoundingClientRect(), false);
+    };
+    const openTableSubmenu = (itemBtn) => {
+      if (submenuEl) {
+        const p = submenuEl.parentNode;
+        if (p) p.removeChild(submenuEl);
+        openMenus = openMenus.filter((m) => m !== submenuEl);
+        submenuEl = null;
+        return;
+      }
+      const sub = document.createElement('div');
+      sub.className = 'np-menu np-submenu';
+      sub.setAttribute('role', 'menu');
+      [
+        { label: EDITOR_LABELS.rowAbove, action: () => tableOp('rowAbove') },
+        { label: EDITOR_LABELS.rowBelow, action: () => tableOp('rowBelow') },
+        { sep: true },
+        { label: EDITOR_LABELS.colLeft, action: () => tableOp('colLeft') },
+        { label: EDITOR_LABELS.colRight, action: () => tableOp('colRight') },
+        { sep: true },
+        { label: EDITOR_LABELS.delRow, action: () => tableOp('delRow') },
+        { label: EDITOR_LABELS.delCol, action: () => tableOp('delCol') },
+        { label: EDITOR_LABELS.delTable, action: () => tableOp('delTable') }
+      ].forEach((def) => {
+        if (def.sep) {
+          const sep = document.createElement('div');
+          sep.className = 'np-menu-sep';
+          sub.appendChild(sep);
+          return;
+        }
+        sub.appendChild(createMenuItem(def));
+      });
+      overlay.appendChild(sub);
+      openMenus.push(sub);
+      submenuEl = sub;
+      const rect = itemBtn.getBoundingClientRect();
+      sub.style.left = '0px';
+      sub.style.top = '0px';
+      const sw = sub.offsetWidth;
+      const sh = sub.offsetHeight;
+      let left = rect.right + 2;
+      if (left + sw > window.innerWidth - 8) left = Math.max(8, rect.left - sw - 2);
+      let top = rect.top - 4;
+      if (top + sh > window.innerHeight - 8) top = Math.max(8, window.innerHeight - sh - 8);
+      sub.style.left = Math.round(left) + 'px';
+      sub.style.top = Math.round(top) + 'px';
+    };
+    const openTableMenu = (btn) => {
+      if (openMenuKey === 'table') { closeMenus(); return; }
+      closeMenus();
+      tableSel = { rows: 1, cols: 1 };
+      const menu = document.createElement('div');
+      menu.className = 'np-menu np-table-menu';
+      menu.setAttribute('role', 'menu');
+      const grid = document.createElement('div');
+      grid.className = 'np-table-grid';
+      const cells = [];
+      const paint = () => {
+        cells.forEach((c) => {
+          const r = Number(c.dataset.r);
+          const col = Number(c.dataset.c);
+          c.classList.toggle('is-sel', r <= tableSel.rows && col <= tableSel.cols);
+        });
+      };
+      for (let r = 1; r <= TABLE_GRID_ROWS; r++) {
+        for (let c = 1; c <= TABLE_GRID_COLS; c++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'np-table-cell';
+          cell.dataset.r = String(r);
+          cell.dataset.c = String(c);
+          cell.setAttribute('aria-label', r + ' x ' + c);
+          cell.addEventListener('mousedown', (e) => { e.preventDefault(); });
+          cell.addEventListener('mouseenter', () => { tableSel = { rows: r, cols: c }; paint(); });
+          cell.addEventListener('click', (e) => {
+            e.preventDefault();
+            const sel = { rows: r, cols: c };
+            closeMenus();
+            insertTable(sel.rows, sel.cols);
+          });
+          cells.push(cell);
+          grid.appendChild(cell);
+        }
+      }
+      paint();
+      menu.appendChild(grid);
+      const sep = document.createElement('div');
+      sep.className = 'np-menu-sep';
+      menu.appendChild(sep);
+      menu.appendChild(createMenuItem({
+        label: EDITOR_LABELS.tableInsert,
+        onClick: () => {
+          const sel = tableSel;
+          closeMenus();
+          insertTable(sel.rows, sel.cols);
+        }
+      }));
+      const editItem = createMenuItem({
+        label: EDITOR_LABELS.tableEdit,
+        arrow: true,
+        disabled: !findCurrentTable(),
+        onClick: (itemBtn) => openTableSubmenu(itemBtn)
+      });
+      editItem.addEventListener('mouseenter', () => { if (!editItem.disabled && !submenuEl) openTableSubmenu(editItem); });
+      menu.appendChild(editItem);
+      overlay.appendChild(menu);
+      openMenus = [menu];
+      openMenuKey = 'table';
+      markTrigger(btn);
+      placeMenu(menu, btn.getBoundingClientRect(), true);
     };
 
     // ---- 画面構築・編集開始・終了 ----
@@ -6146,52 +7059,149 @@
       overlay.className = 'editor-overlay';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
+
+      // タブバー
+      const tabStrip = document.createElement('div');
+      tabStrip.className = 'editor-tabstrip';
+      tabEl = document.createElement('div');
+      tabEl.className = 'editor-tab';
+      tabEl.dataset.dirty = '0';
+      const tabIcon = document.createElement('span');
+      tabIcon.className = 'editor-tab-icon';
+      tabIcon.innerHTML = ICON.tab;
+      const tabName = document.createElement('span');
+      tabName.className = 'editor-tab-name';
+      tabName.textContent = currentFileName;
+      tabName.title = currentFileName;
+      const tabDot = document.createElement('span');
+      tabDot.className = 'editor-tab-dot';
+      const tabClose = document.createElement('button');
+      tabClose.type = 'button';
+      tabClose.className = 'editor-tab-close';
+      tabClose.title = EDITOR_LABELS.exit;
+      tabClose.setAttribute('aria-label', EDITOR_LABELS.exit);
+      tabClose.innerHTML = ICON.close;
+      tabClose.addEventListener('click', (e) => { e.preventDefault(); exitEditor(); });
+      tabEl.appendChild(tabIcon);
+      tabEl.appendChild(tabName);
+      tabEl.appendChild(tabDot);
+      tabEl.appendChild(tabClose);
+      tabStrip.appendChild(tabEl);
+
+      // メニューバー + ツールバー
       const bar = document.createElement('div');
       bar.className = 'editor-bar';
-      const titleEl = document.createElement('span');
-      titleEl.className = 'editor-filename';
-      titleEl.textContent = currentFileName;
-      titleEl.title = currentFileName;
+      const menubar = document.createElement('div');
+      menubar.className = 'editor-menubar';
+      [
+        { key: 'file', label: EDITOR_LABELS.fileMenu },
+        { key: 'edit', label: EDITOR_LABELS.editMenu },
+        { key: 'view', label: EDITOR_LABELS.viewMenu }
+      ].forEach((def) => {
+        const mb = document.createElement('button');
+        mb.type = 'button';
+        mb.className = 'editor-menubtn';
+        mb.textContent = def.label;
+        mb.dataset.menu = def.key;
+        mb.setAttribute('aria-haspopup', 'true');
+        mb.setAttribute('aria-expanded', 'false');
+        mb.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        mb.addEventListener('click', (e) => { e.preventDefault(); openTopMenu(def.key, mb); });
+        mb.addEventListener('mouseenter', () => {
+          if (openMenuKey && openMenuKey !== def.key && (openMenuKey === 'file' || openMenuKey === 'edit' || openMenuKey === 'view')) {
+            openTopMenu(def.key, mb);
+          }
+        });
+        menubar.appendChild(mb);
+      });
+
+      toolbarEl = document.createElement('div');
+      toolbarEl.className = 'editor-toolbar';
+      toolbarEl.setAttribute('role', 'toolbar');
+      const addTool = (def) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'editor-tool';
+        btn.dataset.tool = def.tool;
+        btn.title = def.title;
+        btn.setAttribute('aria-label', def.title);
+        btn.innerHTML = def.html;
+        if (def.popup) {
+          btn.setAttribute('aria-haspopup', 'true');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+        btn.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        btn.addEventListener('click', (e) => { e.preventDefault(); def.onClick(btn); });
+        toolbarEl.appendChild(btn);
+        return btn;
+      };
+      addTool({
+        tool: 'style',
+        title: EDITOR_LABELS.paragraphStyle,
+        popup: true,
+        html: '<span class="np-h1-label">H1</span><span class="np-chevron">' + ICON.chevron + '</span>',
+        onClick: openStyleMenu
+      });
+      addTool({
+        tool: 'list',
+        title: EDITOR_LABELS.listBullet,
+        popup: true,
+        html: ICON.list + '<span class="np-chevron">' + ICON.chevron + '</span>',
+        onClick: openListMenu
+      });
+      addTool({
+        tool: 'bold',
+        title: editorMsg('editorBold', '加粗'),
+        html: '<span class="np-glyph bold">B</span>',
+        onClick: () => runCommand('bold')
+      });
+      addTool({
+        tool: 'italic',
+        title: editorMsg('editorItalic', '斜体'),
+        html: '<span class="np-glyph italic">I</span>',
+        onClick: () => runCommand('italic')
+      });
+      addTool({
+        tool: 'strike',
+        title: editorMsg('editorStrike', '删除线'),
+        html: '<span class="np-glyph strike">S</span>',
+        onClick: () => runCommand('strike')
+      });
+      addTool({
+        tool: 'link',
+        title: editorMsg('editorLink', '插入链接'),
+        html: ICON.link,
+        onClick: () => runCommand('link')
+      });
+      addTool({
+        tool: 'table',
+        title: editorMsg('editorTable', '插入表格'),
+        popup: true,
+        html: ICON.table + '<span class="np-chevron">' + ICON.chevron + '</span>',
+        onClick: openTableMenu
+      });
+      addTool({
+        tool: 'clear',
+        title: EDITOR_LABELS.clearFormat,
+        html: ICON.clear,
+        onClick: () => clearFormatting()
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'editor-actions';
       statusEl = document.createElement('span');
       statusEl.className = 'editor-status';
-      const spacer = document.createElement('span');
-      spacer.className = 'editor-spacer';
       const saveBtn = document.createElement('button');
       saveBtn.type = 'button';
       saveBtn.className = 'editor-btn primary';
       saveBtn.textContent = EDITOR_LABELS.save;
       saveBtn.addEventListener('click', () => { saveNow(true); });
-      const exitBtn = document.createElement('button');
-      exitBtn.type = 'button';
-      exitBtn.className = 'editor-btn';
-      exitBtn.textContent = EDITOR_LABELS.exit;
-      exitBtn.addEventListener('click', () => { exitEditor(); });
-      bar.appendChild(titleEl);
-      bar.appendChild(statusEl);
-      bar.appendChild(spacer);
-      bar.appendChild(saveBtn);
-      bar.appendChild(exitBtn);
+      actions.appendChild(statusEl);
+      actions.appendChild(saveBtn);
 
-      toolbarEl = document.createElement('div');
-      toolbarEl.className = 'editor-toolbar';
-      TOOLBAR_DEFS.forEach((def) => {
-        if (def.sep) {
-          const sep = document.createElement('span');
-          sep.className = 'editor-tool-sep';
-          toolbarEl.appendChild(sep);
-          return;
-        }
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'editor-tool';
-        btn.textContent = def.icon;
-        btn.title = def.title;
-        btn.setAttribute('aria-label', def.title);
-        btn.dataset.cmd = def.cmd;
-        btn.addEventListener('mousedown', (e) => { e.preventDefault(); });
-        btn.addEventListener('click', (e) => { e.preventDefault(); runCommand(def.cmd); });
-        toolbarEl.appendChild(btn);
-      });
+      bar.appendChild(menubar);
+      bar.appendChild(toolbarEl);
+      bar.appendChild(actions);
 
       scrollEl = document.createElement('div');
       scrollEl.className = 'editor-scroll';
@@ -6205,10 +7215,28 @@
       sourceEl.hidden = true;
       scrollEl.appendChild(richEl);
       scrollEl.appendChild(sourceEl);
+      overlay.appendChild(tabStrip);
       overlay.appendChild(bar);
-      overlay.appendChild(toolbarEl);
       overlay.appendChild(scrollEl);
       document.body.appendChild(overlay);
+
+      overlay.addEventListener('pointerdown', (e) => {
+        if (!openMenus.length) return;
+        const t = e.target;
+        if (openMenus.some((m) => m.contains(t))) return;
+        if (t.closest && t.closest('.editor-menubtn, .editor-tool')) return;
+        closeMenus();
+      });
+      overlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openMenus.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeMenus();
+        }
+      });
+      scrollEl.addEventListener('scroll', () => {
+        if (openMenus.length && scrollEl.scrollTop !== menuScrollTop) closeMenus();
+      });
 
       richEl.addEventListener('input', () => { refreshDirtyBlocks(); markDirty(); });
       sourceEl.addEventListener('input', () => { markDirty(); });
@@ -6238,6 +7266,7 @@
     const closeEditor = () => {
       clearTimeout(saveTimer);
       saveTimer = null;
+      closeMenus();
       if (modalEl) {
         modalEl.remove();
         modalEl = null;
@@ -6245,6 +7274,7 @@
       if (overlay) overlay.remove();
       overlay = null;
       toolbarEl = null;
+      tabEl = null;
       richEl = null;
       sourceEl = null;
       statusEl = null;

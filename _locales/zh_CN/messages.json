@@ -235,6 +235,110 @@
     "message": "更新历史",
     "description": "更新历史部分的标题"
   },
+  "editorMenuFile": {
+    "message": "文件",
+    "description": "v1.6.0 editor UI: editorMenuFile"
+  },
+  "editorMenuEdit": {
+    "message": "编辑",
+    "description": "v1.6.0 editor UI: editorMenuEdit"
+  },
+  "editorMenuView": {
+    "message": "查看",
+    "description": "v1.6.0 editor UI: editorMenuView"
+  },
+  "editorMenuSelectAll": {
+    "message": "全选",
+    "description": "v1.6.0 editor UI: editorMenuSelectAll"
+  },
+  "editorParagraphStyle": {
+    "message": "段落样式",
+    "description": "v1.6.0 editor UI: editorParagraphStyle"
+  },
+  "editorClearFormat": {
+    "message": "清除格式",
+    "description": "v1.6.0 editor UI: editorClearFormat"
+  },
+  "editorListBullet": {
+    "message": "项目符号列表",
+    "description": "v1.6.0 editor UI: editorListBullet"
+  },
+  "editorListNumbered": {
+    "message": "编号列表",
+    "description": "v1.6.0 editor UI: editorListNumbered"
+  },
+  "editorIndentIncrease": {
+    "message": "增加缩进量",
+    "description": "v1.6.0 editor UI: editorIndentIncrease"
+  },
+  "editorIndentDecrease": {
+    "message": "减少缩进量",
+    "description": "v1.6.0 editor UI: editorIndentDecrease"
+  },
+  "editorTableInsert": {
+    "message": "插入表",
+    "description": "v1.6.0 editor UI: editorTableInsert"
+  },
+  "editorTableEdit": {
+    "message": "编辑表",
+    "description": "v1.6.0 editor UI: editorTableEdit"
+  },
+  "editorRowAbove": {
+    "message": "在上方插入行",
+    "description": "v1.6.0 editor UI: editorRowAbove"
+  },
+  "editorRowBelow": {
+    "message": "在下方插入行",
+    "description": "v1.6.0 editor UI: editorRowBelow"
+  },
+  "editorColLeft": {
+    "message": "在左侧插入列",
+    "description": "v1.6.0 editor UI: editorColLeft"
+  },
+  "editorColRight": {
+    "message": "在右侧插入列",
+    "description": "v1.6.0 editor UI: editorColRight"
+  },
+  "editorDeleteRow": {
+    "message": "删除行",
+    "description": "v1.6.0 editor UI: editorDeleteRow"
+  },
+  "editorDeleteColumn": {
+    "message": "删除列",
+    "description": "v1.6.0 editor UI: editorDeleteColumn"
+  },
+  "editorDeleteTable": {
+    "message": "删除表格",
+    "description": "v1.6.0 editor UI: editorDeleteTable"
+  },
+  "editorStyle1": {
+    "message": "标题",
+    "description": "v1.6.0 editor UI: editorStyle1"
+  },
+  "editorStyle2": {
+    "message": "副标题",
+    "description": "v1.6.0 editor UI: editorStyle2"
+  },
+  "editorStyle3": {
+    "message": "标题",
+    "description": "v1.6.0 editor UI: editorStyle3"
+  },
+  "editorStyle4": {
+    "message": "副标题",
+    "description": "v1.6.0 editor UI: editorStyle4"
+  },
+  "editorStyle5": {
+    "message": "节",
+    "description": "v1.6.0 editor UI: editorStyle5"
+  },
+  "editorStyle6": {
+    "message": "小节",
+    "description": "v1.6.0 editor UI: editorStyle6"
+  },
+  "editorStyleBody": {
+    "message": "正文",
+    "description": "v1.6.0 editor UI: editorStyleBody"
+  },
   "changelog_1_6_0_a": {
     "message": "右键面板新增「编辑文档」，可在页面内以记事本式富文本直接编辑 Markdown（标题、加粗/斜体/删除线、行内代码/代码块、列表、引用、链接、表格、分割线、撤销/重做），「查看源码」可切换 Markdown 源码视图",
     "description": "v1.6.0 编辑功能 changelog_1_6_0_a"
@@ -402,6 +506,10 @@
   "editorRedo": {
     "message": "重做",
     "description": "v1.6.0 编辑功能 editorRedo"
+  },
+  "changelog_1_6_0_d": {
+    "message": "编辑界面按 Windows 11 记事本样式重做：标签栏、文件/编辑/查看菜单、H1 段落样式菜单（标题/副标题/节/小节/正文）、列表菜单（项目符号/编号/缩进）、加粗/斜体/删除线/链接/表格网格选择器（含编辑表子菜单）/清除格式",
+    "description": "v1.6.0 editor UI changelog_1_6_0_d"
   },
   "changelog_1_5_0_a": {
     "message": "目录面板自动调节宽度：按目录内容与缩进自适应，过长标题自动换行，不再出现横向滚动条",

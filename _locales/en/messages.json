@@ -235,6 +235,110 @@
     "message": "Changelog",
     "description": "Changelog section title"
   },
+  "editorMenuFile": {
+    "message": "File",
+    "description": "v1.6.0 editor UI: editorMenuFile"
+  },
+  "editorMenuEdit": {
+    "message": "Edit",
+    "description": "v1.6.0 editor UI: editorMenuEdit"
+  },
+  "editorMenuView": {
+    "message": "View",
+    "description": "v1.6.0 editor UI: editorMenuView"
+  },
+  "editorMenuSelectAll": {
+    "message": "Select all",
+    "description": "v1.6.0 editor UI: editorMenuSelectAll"
+  },
+  "editorParagraphStyle": {
+    "message": "Paragraph style",
+    "description": "v1.6.0 editor UI: editorParagraphStyle"
+  },
+  "editorClearFormat": {
+    "message": "Clear formatting",
+    "description": "v1.6.0 editor UI: editorClearFormat"
+  },
+  "editorListBullet": {
+    "message": "Bulleted list",
+    "description": "v1.6.0 editor UI: editorListBullet"
+  },
+  "editorListNumbered": {
+    "message": "Numbered list",
+    "description": "v1.6.0 editor UI: editorListNumbered"
+  },
+  "editorIndentIncrease": {
+    "message": "Increase indent",
+    "description": "v1.6.0 editor UI: editorIndentIncrease"
+  },
+  "editorIndentDecrease": {
+    "message": "Decrease indent",
+    "description": "v1.6.0 editor UI: editorIndentDecrease"
+  },
+  "editorTableInsert": {
+    "message": "Insert table",
+    "description": "v1.6.0 editor UI: editorTableInsert"
+  },
+  "editorTableEdit": {
+    "message": "Edit table",
+    "description": "v1.6.0 editor UI: editorTableEdit"
+  },
+  "editorRowAbove": {
+    "message": "Insert row above",
+    "description": "v1.6.0 editor UI: editorRowAbove"
+  },
+  "editorRowBelow": {
+    "message": "Insert row below",
+    "description": "v1.6.0 editor UI: editorRowBelow"
+  },
+  "editorColLeft": {
+    "message": "Insert column left",
+    "description": "v1.6.0 editor UI: editorColLeft"
+  },
+  "editorColRight": {
+    "message": "Insert column right",
+    "description": "v1.6.0 editor UI: editorColRight"
+  },
+  "editorDeleteRow": {
+    "message": "Delete row",
+    "description": "v1.6.0 editor UI: editorDeleteRow"
+  },
+  "editorDeleteColumn": {
+    "message": "Delete column",
+    "description": "v1.6.0 editor UI: editorDeleteColumn"
+  },
+  "editorDeleteTable": {
+    "message": "Delete table",
+    "description": "v1.6.0 editor UI: editorDeleteTable"
+  },
+  "editorStyle1": {
+    "message": "Title",
+    "description": "v1.6.0 editor UI: editorStyle1"
+  },
+  "editorStyle2": {
+    "message": "Subtitle",
+    "description": "v1.6.0 editor UI: editorStyle2"
+  },
+  "editorStyle3": {
+    "message": "Heading",
+    "description": "v1.6.0 editor UI: editorStyle3"
+  },
+  "editorStyle4": {
+    "message": "Subheading",
+    "description": "v1.6.0 editor UI: editorStyle4"
+  },
+  "editorStyle5": {
+    "message": "Section",
+    "description": "v1.6.0 editor UI: editorStyle5"
+  },
+  "editorStyle6": {
+    "message": "Subsection",
+    "description": "v1.6.0 editor UI: editorStyle6"
+  },
+  "editorStyleBody": {
+    "message": "Body",
+    "description": "v1.6.0 editor UI: editorStyleBody"
+  },
   "changelog_1_6_0_a": {
     "message": "The context menu now has Edit document: edit Markdown directly in a Notepad-like rich editor (headings, bold/italic/strikethrough, inline code/code block, lists, quote, link, table, horizontal rule, undo/redo); View source switches to the Markdown source view",
     "description": "v1.6.0 editing feature changelog_1_6_0_a"
@@ -402,6 +506,10 @@
   "editorRedo": {
     "message": "Redo",
     "description": "v1.6.0 editing feature editorRedo"
+  },
+  "changelog_1_6_0_d": {
+    "message": "Redesigned the editor UI after Windows 11 Notepad: tab strip, File/Edit/View menus, H1 paragraph-style menu (Title/Subtitle/Heading/Subheading/Section/Subsection/Body), list menu (bulleted/numbered/indent), bold/italic/strikethrough/link, table grid picker with Edit table submenu, and Clear formatting",
+    "description": "v1.6.0 editor UI changelog_1_6_0_d"
   },
   "changelog_1_5_0_a": {
     "message": "The TOC panel now sizes itself automatically from the headings and indentation, wraps long titles, and no longer shows a horizontal scrollbar",
