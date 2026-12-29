@@ -235,6 +235,174 @@
     "message": "更新履歴",
     "description": "更新履歴セクションのタイトル"
   },
+  "changelog_1_6_0_a": {
+    "message": "右クリックメニューに「ドキュメントを編集」を追加し、メモ帳風のリッチ編集で Markdown を直接編集可能に（見出し、太字/斜体/取り消し線、インラインコード/コードブロック、リスト、引用、リンク、表、区切り線、元に戻す/やり直す）。「ソースを表示」で Markdown ソース表示に切替",
+    "description": "v1.6.0 編集機能 changelog_1_6_0_a"
+  },
+  "changelog_1_6_0_b": {
+    "message": "初回保存時に現在のファイルを一度選択して許可すると、以降は入力が止まったタイミングで元ファイルへ自動保存（Ctrl+S で即時保存）。書き込み前に拡張側スナップショットを最大3件保持。編集終了時は自動保存してプレビューを更新",
+    "description": "v1.6.0 編集機能 changelog_1_6_0_b"
+  },
+  "changelog_1_6_0_c": {
+    "message": "変更したブロックのみ Markdown を再生成し、未変更ブロック（frontmatter、数式、Mermaid）は原文のまま保持。編集機能はメインページのみ対応（エクスポートHTMLはファイルハンドルを持たないため対象外）",
+    "description": "v1.6.0 編集機能 changelog_1_6_0_c"
+  },
+  "ctxEdit": {
+    "message": "ドキュメントを編集",
+    "description": "v1.6.0 編集機能 ctxEdit"
+  },
+  "ctxViewSource": {
+    "message": "ソースを表示",
+    "description": "v1.6.0 編集機能 ctxViewSource"
+  },
+  "ctxRichView": {
+    "message": "リッチ表示",
+    "description": "v1.6.0 編集機能 ctxRichView"
+  },
+  "ctxExitEdit": {
+    "message": "編集を終了",
+    "description": "v1.6.0 編集機能 ctxExitEdit"
+  },
+  "editorSave": {
+    "message": "保存",
+    "description": "v1.6.0 編集機能 editorSave"
+  },
+  "editorExit": {
+    "message": "編集を終了",
+    "description": "v1.6.0 編集機能 editorExit"
+  },
+  "editorSaved": {
+    "message": "保存済み",
+    "description": "v1.6.0 編集機能 editorSaved"
+  },
+  "editorDirty": {
+    "message": "未保存",
+    "description": "v1.6.0 編集機能 editorDirty"
+  },
+  "editorSaving": {
+    "message": "保存中…",
+    "description": "v1.6.0 編集機能 editorSaving"
+  },
+  "editorUnauthorized": {
+    "message": "保存未許可（保存を押して元ファイルを選択）",
+    "description": "v1.6.0 編集機能 editorUnauthorized"
+  },
+  "editorSaveFailed": {
+    "message": "保存に失敗しました",
+    "description": "v1.6.0 編集機能 editorSaveFailed"
+  },
+  "editorPickMismatch": {
+    "message": "選択したファイルが現在のドキュメントと一致しません",
+    "description": "v1.6.0 編集機能 editorPickMismatch"
+  },
+  "editorConflict": {
+    "message": "他のプログラムで変更されています。上書き保存しますか？",
+    "description": "v1.6.0 編集機能 editorConflict"
+  },
+  "editorOverwrite": {
+    "message": "上書き保存",
+    "description": "v1.6.0 編集機能 editorOverwrite"
+  },
+  "editorUnsavedExit": {
+    "message": "未保存の変更があります。編集を終了しますか？",
+    "description": "v1.6.0 編集機能 editorUnsavedExit"
+  },
+  "editorKeepEditing": {
+    "message": "編集を続ける",
+    "description": "v1.6.0 編集機能 editorKeepEditing"
+  },
+  "editorDiscardExit": {
+    "message": "変更を破棄して終了",
+    "description": "v1.6.0 編集機能 editorDiscardExit"
+  },
+  "editorOk": {
+    "message": "OK",
+    "description": "v1.6.0 編集機能 editorOk"
+  },
+  "editorCancel": {
+    "message": "キャンセル",
+    "description": "v1.6.0 編集機能 editorCancel"
+  },
+  "editorLinkPrompt": {
+    "message": "リンクURL",
+    "description": "v1.6.0 編集機能 editorLinkPrompt"
+  },
+  "editorTableHeader": {
+    "message": "見出し",
+    "description": "v1.6.0 編集機能 editorTableHeader"
+  },
+  "editorTableCell": {
+    "message": "内容",
+    "description": "v1.6.0 編集機能 editorTableCell"
+  },
+  "editorH1": {
+    "message": "見出し1",
+    "description": "v1.6.0 編集機能 editorH1"
+  },
+  "editorH2": {
+    "message": "見出し2",
+    "description": "v1.6.0 編集機能 editorH2"
+  },
+  "editorH3": {
+    "message": "見出し3",
+    "description": "v1.6.0 編集機能 editorH3"
+  },
+  "editorParagraph": {
+    "message": "本文",
+    "description": "v1.6.0 編集機能 editorParagraph"
+  },
+  "editorBold": {
+    "message": "太字",
+    "description": "v1.6.0 編集機能 editorBold"
+  },
+  "editorItalic": {
+    "message": "斜体",
+    "description": "v1.6.0 編集機能 editorItalic"
+  },
+  "editorStrike": {
+    "message": "取り消し線",
+    "description": "v1.6.0 編集機能 editorStrike"
+  },
+  "editorInlineCode": {
+    "message": "インラインコード",
+    "description": "v1.6.0 編集機能 editorInlineCode"
+  },
+  "editorCodeBlock": {
+    "message": "コードブロック",
+    "description": "v1.6.0 編集機能 editorCodeBlock"
+  },
+  "editorBulletList": {
+    "message": "箇条書き",
+    "description": "v1.6.0 編集機能 editorBulletList"
+  },
+  "editorNumberedList": {
+    "message": "番号付きリスト",
+    "description": "v1.6.0 編集機能 editorNumberedList"
+  },
+  "editorQuote": {
+    "message": "引用",
+    "description": "v1.6.0 編集機能 editorQuote"
+  },
+  "editorLink": {
+    "message": "リンクを挿入",
+    "description": "v1.6.0 編集機能 editorLink"
+  },
+  "editorTable": {
+    "message": "表を挿入",
+    "description": "v1.6.0 編集機能 editorTable"
+  },
+  "editorHr": {
+    "message": "区切り線を挿入",
+    "description": "v1.6.0 編集機能 editorHr"
+  },
+  "editorUndo": {
+    "message": "元に戻す",
+    "description": "v1.6.0 編集機能 editorUndo"
+  },
+  "editorRedo": {
+    "message": "やり直す",
+    "description": "v1.6.0 編集機能 editorRedo"
+  },
   "changelog_1_5_0_a": {
     "message": "目次パネルが内容とインデントに合わせて幅を自動調整するようになり、長い見出しは自動で折り返し、横スクロールバーが出なくなりました",
     "description": "v1.5.0変更1"

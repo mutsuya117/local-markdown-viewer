@@ -235,6 +235,174 @@
     "message": "Changelog",
     "description": "Changelog section title"
   },
+  "changelog_1_6_0_a": {
+    "message": "The context menu now has Edit document: edit Markdown directly in a Notepad-like rich editor (headings, bold/italic/strikethrough, inline code/code block, lists, quote, link, table, horizontal rule, undo/redo); View source switches to the Markdown source view",
+    "description": "v1.6.0 editing feature changelog_1_6_0_a"
+  },
+  "changelog_1_6_0_b": {
+    "message": "The first save asks you to pick the current file once; after that, pauses in typing auto-save back to the original file (Ctrl+S saves immediately) and extension-side snapshots of previous content are kept (up to 3); exiting the editor auto-saves and refreshes the preview",
+    "description": "v1.6.0 editing feature changelog_1_6_0_b"
+  },
+  "changelog_1_6_0_c": {
+    "message": "Only edited blocks are regenerated as Markdown; untouched blocks (frontmatter, math, Mermaid) stay byte-identical. Editing is available on the main page only (exported HTML has no file handle)",
+    "description": "v1.6.0 editing feature changelog_1_6_0_c"
+  },
+  "ctxEdit": {
+    "message": "Edit document",
+    "description": "v1.6.0 editing feature ctxEdit"
+  },
+  "ctxViewSource": {
+    "message": "View source",
+    "description": "v1.6.0 editing feature ctxViewSource"
+  },
+  "ctxRichView": {
+    "message": "Rich view",
+    "description": "v1.6.0 editing feature ctxRichView"
+  },
+  "ctxExitEdit": {
+    "message": "Exit editing",
+    "description": "v1.6.0 editing feature ctxExitEdit"
+  },
+  "editorSave": {
+    "message": "Save",
+    "description": "v1.6.0 editing feature editorSave"
+  },
+  "editorExit": {
+    "message": "Exit editing",
+    "description": "v1.6.0 editing feature editorExit"
+  },
+  "editorSaved": {
+    "message": "Saved",
+    "description": "v1.6.0 editing feature editorSaved"
+  },
+  "editorDirty": {
+    "message": "Unsaved",
+    "description": "v1.6.0 editing feature editorDirty"
+  },
+  "editorSaving": {
+    "message": "Saving…",
+    "description": "v1.6.0 editing feature editorSaving"
+  },
+  "editorUnauthorized": {
+    "message": "Not authorized (click Save and pick the file)",
+    "description": "v1.6.0 editing feature editorUnauthorized"
+  },
+  "editorSaveFailed": {
+    "message": "Save failed",
+    "description": "v1.6.0 editing feature editorSaveFailed"
+  },
+  "editorPickMismatch": {
+    "message": "The selected file does not match this document. Please choose the same file.",
+    "description": "v1.6.0 editing feature editorPickMismatch"
+  },
+  "editorConflict": {
+    "message": "This file was changed by another program. Overwrite anyway?",
+    "description": "v1.6.0 editing feature editorConflict"
+  },
+  "editorOverwrite": {
+    "message": "Overwrite",
+    "description": "v1.6.0 editing feature editorOverwrite"
+  },
+  "editorUnsavedExit": {
+    "message": "You have unsaved changes. Exit editing anyway?",
+    "description": "v1.6.0 editing feature editorUnsavedExit"
+  },
+  "editorKeepEditing": {
+    "message": "Keep editing",
+    "description": "v1.6.0 editing feature editorKeepEditing"
+  },
+  "editorDiscardExit": {
+    "message": "Discard changes and exit",
+    "description": "v1.6.0 editing feature editorDiscardExit"
+  },
+  "editorOk": {
+    "message": "OK",
+    "description": "v1.6.0 editing feature editorOk"
+  },
+  "editorCancel": {
+    "message": "Cancel",
+    "description": "v1.6.0 editing feature editorCancel"
+  },
+  "editorLinkPrompt": {
+    "message": "Link URL",
+    "description": "v1.6.0 editing feature editorLinkPrompt"
+  },
+  "editorTableHeader": {
+    "message": "Header",
+    "description": "v1.6.0 editing feature editorTableHeader"
+  },
+  "editorTableCell": {
+    "message": "Cell",
+    "description": "v1.6.0 editing feature editorTableCell"
+  },
+  "editorH1": {
+    "message": "Heading 1",
+    "description": "v1.6.0 editing feature editorH1"
+  },
+  "editorH2": {
+    "message": "Heading 2",
+    "description": "v1.6.0 editing feature editorH2"
+  },
+  "editorH3": {
+    "message": "Heading 3",
+    "description": "v1.6.0 editing feature editorH3"
+  },
+  "editorParagraph": {
+    "message": "Paragraph",
+    "description": "v1.6.0 editing feature editorParagraph"
+  },
+  "editorBold": {
+    "message": "Bold",
+    "description": "v1.6.0 editing feature editorBold"
+  },
+  "editorItalic": {
+    "message": "Italic",
+    "description": "v1.6.0 editing feature editorItalic"
+  },
+  "editorStrike": {
+    "message": "Strikethrough",
+    "description": "v1.6.0 editing feature editorStrike"
+  },
+  "editorInlineCode": {
+    "message": "Inline code",
+    "description": "v1.6.0 editing feature editorInlineCode"
+  },
+  "editorCodeBlock": {
+    "message": "Code block",
+    "description": "v1.6.0 editing feature editorCodeBlock"
+  },
+  "editorBulletList": {
+    "message": "Bullet list",
+    "description": "v1.6.0 editing feature editorBulletList"
+  },
+  "editorNumberedList": {
+    "message": "Numbered list",
+    "description": "v1.6.0 editing feature editorNumberedList"
+  },
+  "editorQuote": {
+    "message": "Quote",
+    "description": "v1.6.0 editing feature editorQuote"
+  },
+  "editorLink": {
+    "message": "Insert link",
+    "description": "v1.6.0 editing feature editorLink"
+  },
+  "editorTable": {
+    "message": "Insert table",
+    "description": "v1.6.0 editing feature editorTable"
+  },
+  "editorHr": {
+    "message": "Insert horizontal rule",
+    "description": "v1.6.0 editing feature editorHr"
+  },
+  "editorUndo": {
+    "message": "Undo",
+    "description": "v1.6.0 editing feature editorUndo"
+  },
+  "editorRedo": {
+    "message": "Redo",
+    "description": "v1.6.0 editing feature editorRedo"
+  },
   "changelog_1_5_0_a": {
     "message": "The TOC panel now sizes itself automatically from the headings and indentation, wraps long titles, and no longer shows a horizontal scrollbar",
     "description": "v1.5.0 change 1"

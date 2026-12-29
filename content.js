@@ -20,6 +20,8 @@
 
   // 生のMarkdownテキストを取得
   let markdownText = document.body.textContent;
+  // 編集機能用に、加工前の元テキストをそのまま保持する
+  const originalMarkdownSource = markdownText;
 
   // YAMLフロントマター（GitHub互換）を抽出してテーブルHTMLに変換
   // 検出できた場合のみ本文から取り除き、後で整形済みテーブルを先頭に差し込む。
@@ -3977,6 +3979,302 @@
       .markdown-body blockquote {
         page-break-inside: avoid;
       }
+      .editor-overlay {
+        display: none !important;
+      }
+    }
+    /* ===== Markdown 编辑模式（记事本式富文本编辑 + 源码视图） ===== */
+    body.md-editor-open {
+      overflow: hidden !important;
+    }
+    .editor-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1800;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      color: #24292f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    body[data-theme="dark"] .editor-overlay {
+      background-color: #0d1117;
+      color: #c9d1d9;
+    }
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-bottom: 1px solid #d0d7de;
+      background-color: #f6f8fa;
+      flex-shrink: 0;
+    }
+    body[data-theme="dark"] .editor-bar {
+      background-color: #161b22;
+      border-bottom-color: #30363d;
+    }
+    .editor-filename {
+      font-weight: 600;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 40%;
+    }
+    .editor-status {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 10px;
+      background-color: rgba(9, 105, 218, 0.1);
+      color: #0969da;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 46%;
+      flex-shrink: 1;
+    }
+    body[data-theme="dark"] .editor-status {
+      background-color: rgba(88, 166, 255, 0.12);
+      color: #58a6ff;
+    }
+    .editor-status[data-state="saved"] {
+      color: #1a7f37;
+      background-color: rgba(26, 127, 55, 0.12);
+    }
+    body[data-theme="dark"] .editor-status[data-state="saved"] {
+      color: #3fb950;
+      background-color: rgba(63, 185, 80, 0.15);
+    }
+    .editor-status[data-state="dirty"],
+    .editor-status[data-state="unauthorized"] {
+      color: #9a6700;
+      background-color: rgba(154, 103, 0, 0.12);
+    }
+    body[data-theme="dark"] .editor-status[data-state="dirty"],
+    body[data-theme="dark"] .editor-status[data-state="unauthorized"] {
+      color: #d29922;
+      background-color: rgba(210, 153, 34, 0.15);
+    }
+    .editor-status[data-state="error"] {
+      color: #cf222e;
+      background-color: rgba(207, 34, 46, 0.12);
+    }
+    body[data-theme="dark"] .editor-status[data-state="error"] {
+      color: #f85149;
+      background-color: rgba(248, 81, 73, 0.15);
+    }
+    .editor-spacer {
+      flex: 1;
+    }
+    .editor-btn {
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      background-color: #ffffff;
+      color: #24292f;
+      font-size: 13px;
+      line-height: 1.5;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .editor-btn:hover {
+      background-color: #f3f4f6;
+    }
+    body[data-theme="dark"] .editor-btn {
+      background-color: #21262d;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+    body[data-theme="dark"] .editor-btn:hover {
+      background-color: #30363d;
+    }
+    .editor-btn.primary {
+      background-color: #0969da;
+      border-color: #0969da;
+      color: #ffffff;
+    }
+    .editor-btn.primary:hover {
+      background-color: #0860ca;
+    }
+    body[data-theme="dark"] .editor-btn.primary {
+      background-color: #1f6feb;
+      border-color: #1f6feb;
+      color: #ffffff;
+    }
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 14px;
+      border-bottom: 1px solid #d0d7de;
+      background-color: #ffffff;
+      flex-shrink: 0;
+    }
+    body[data-theme="dark"] .editor-toolbar {
+      background-color: #0d1117;
+      border-bottom-color: #30363d;
+    }
+    .editor-toolbar[hidden] {
+      display: none !important;
+    }
+    .editor-tool {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background-color: transparent;
+      color: inherit;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .editor-tool:hover {
+      background-color: rgba(9, 105, 218, 0.1);
+      border-color: #d0d7de;
+    }
+    body[data-theme="dark"] .editor-tool:hover {
+      background-color: rgba(88, 166, 255, 0.14);
+      border-color: #30363d;
+    }
+    .editor-tool[data-cmd="bold"] { font-weight: 700; }
+    .editor-tool[data-cmd="italic"] { font-style: italic; }
+    .editor-tool[data-cmd="strike"] { text-decoration: line-through; }
+    .editor-tool-sep {
+      width: 1px;
+      height: 18px;
+      background-color: #d0d7de;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+    body[data-theme="dark"] .editor-tool-sep {
+      background-color: #30363d;
+    }
+    .editor-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+    .editor-rich {
+      box-sizing: border-box;
+      min-height: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 26px 36px 96px;
+      outline: none;
+      background-color: transparent;
+      color: inherit;
+      caret-color: currentColor;
+      word-wrap: break-word;
+    }
+    .editor-rich[hidden],
+    .editor-source[hidden] {
+      display: none !important;
+    }
+    .editor-rich .wys-block {
+      margin: 0 0 10px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .editor-rich .wys-block:focus {
+      outline: none;
+    }
+    .editor-rich > .wys-block > :first-child {
+      margin-top: 0;
+    }
+    .editor-rich > .wys-block > :last-child {
+      margin-bottom: 0;
+    }
+    .editor-rich pre {
+      white-space: pre-wrap;
+    }
+    .editor-rich table {
+      display: table;
+      width: auto;
+      max-width: 100%;
+    }
+    .editor-source {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 24px 36px 96px;
+      border: 0;
+      outline: none;
+      resize: none;
+      background-color: transparent;
+      color: inherit;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.65;
+      tab-size: 2;
+    }
+    .editor-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 3100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0.38);
+      padding: 20px;
+    }
+    .editor-modal {
+      min-width: 280px;
+      max-width: 440px;
+      box-sizing: border-box;
+      padding: 18px 20px 16px;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #24292f;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    body[data-theme="dark"] .editor-modal {
+      background-color: #161b22;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+    }
+    .editor-modal-msg {
+      margin: 0 0 12px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .editor-modal-input {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 14px;
+      padding: 7px 9px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background-color: transparent;
+      color: inherit;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .editor-modal-input:focus {
+      border-color: #0969da;
+      box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.2);
+    }
+    body[data-theme="dark"] .editor-modal-input {
+      border-color: #30363d;
+    }
+    body[data-theme="dark"] .editor-modal-input:focus {
+      border-color: #58a6ff;
+    }
+    .editor-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
   </style>
 </head>
@@ -4589,6 +4887,10 @@
       print: menuMsg('ctxPrint', '打印'),
       exportHtml: menuMsg('ctxExportHtml', '导出为 HTML'),
       katex: menuMsg('ctxKatex', 'TeX 数学公式'),
+      edit: menuMsg('ctxEdit', '编辑文档'),
+      viewSource: menuMsg('ctxViewSource', '查看源码'),
+      richView: menuMsg('ctxRichView', '所见即所得'),
+      exitEdit: menuMsg('ctxExitEdit', '退出编辑'),
       themeToDark: menuMsg('ctxThemeToDark', '切换深色模式'),
       themeToLight: menuMsg('ctxThemeToLight', '切换浅色模式')
     };
@@ -4632,6 +4934,8 @@
 
     const copyItem = createItem({ action: 'copy', label: menuLabels.copy, icon: '❐' });
     const selectAllItem = createItem({ action: 'selectAll', label: menuLabels.selectAll, icon: '▣' });
+    const editToggleItem = createItem({ action: 'editToggle', label: menuLabels.edit, icon: '✎' });
+    const exitEditItem = createItem({ action: 'exitEdit', label: menuLabels.exitEdit, icon: '⎋' });
     const exportItem = createItem({ action: 'export', label: menuLabels.exportHtml, icon: '⬇' });
     const printItem = createItem({ action: 'print', label: menuLabels.print, icon: '⎙' });
     const katexItem = createItem({ action: 'katex', className: 'ctx-toggle-item', role: 'menuitemcheckbox', label: menuLabels.katex, icon: '✓', check: true });
@@ -4664,11 +4968,16 @@
 
     group.appendChild(tocParent);
     group.appendChild(submenu);
+    const sepBeforeGroup = createSeparator();
+    const sepAfterGroup = createSeparator();
     menu.appendChild(copyItem);
     menu.appendChild(selectAllItem);
     menu.appendChild(createSeparator());
+    menu.appendChild(editToggleItem);
+    menu.appendChild(exitEditItem);
+    menu.appendChild(sepBeforeGroup);
     menu.appendChild(group);
-    menu.appendChild(createSeparator());
+    menu.appendChild(sepAfterGroup);
     menu.appendChild(exportItem);
     menu.appendChild(printItem);
     menu.appendChild(katexItem);
@@ -4703,6 +5012,21 @@
       const katexActive = isKatexEnabled;
       katexItem.classList.toggle('active', katexActive);
       katexItem.setAttribute('aria-checked', katexActive ? 'true' : 'false');
+      // 編集状態に応じてメニュー項目を切り替える
+      const editorApi = window.__localMarkdownViewerEditor;
+      const edMode = editorApi && editorApi.isEditing && editorApi.isEditing() ? editorApi.getMode() : 'preview';
+      const editLabel = editToggleItem.querySelector('.ctx-label');
+      if (editLabel) {
+        editLabel.textContent = edMode === 'preview'
+          ? menuLabels.edit
+          : (edMode === 'rich' ? menuLabels.viewSource : menuLabels.richView);
+      }
+      exitEditItem.style.display = edMode === 'preview' ? 'none' : '';
+      const previewOnly = edMode === 'preview';
+      sepAfterGroup.style.display = previewOnly ? '' : 'none';
+      [group, exportItem, printItem, katexItem].forEach((el) => {
+        el.style.display = previewOnly ? '' : 'none';
+      });
       refreshTocChecks();
     };
 
@@ -4831,6 +5155,16 @@
       } else if (action === 'export') {
         closeMenu();
         runExportToHtml();
+      } else if (action === 'editToggle') {
+        closeMenu();
+        const editorApi = window.__localMarkdownViewerEditor;
+        if (!editorApi) return;
+        if (!editorApi.isEditing()) editorApi.enter('rich');
+        else editorApi.toggleSource();
+      } else if (action === 'exitEdit') {
+        closeMenu();
+        const editorApi = window.__localMarkdownViewerEditor;
+        if (editorApi) editorApi.exit();
       } else if (action === 'katex') {
         closeMenu();
         toggleKatexRendering();
@@ -4868,6 +5202,1147 @@
     window.addEventListener('resize', closeMenu);
     window.addEventListener('blur', closeMenu);
     window.addEventListener('scroll', closeMenu, true);
+  })();
+
+  // ===== Markdown 编辑模式（记事本式富文本编辑 + 源码视图 + 写回原文件） =====
+  (function initMarkdownEditor() {
+    const editorMsg = (key, fallback) => {
+      try {
+        const value = chrome.i18n.getMessage(key);
+        return value || fallback;
+      } catch (error) {
+        return fallback;
+      }
+    };
+    const EDITOR_LABELS = {
+      save: editorMsg('editorSave', '保存'),
+      exit: editorMsg('editorExit', '退出编辑'),
+      saved: editorMsg('editorSaved', '已保存'),
+      dirty: editorMsg('editorDirty', '未保存'),
+      saving: editorMsg('editorSaving', '保存中…'),
+      unauthorized: editorMsg('editorUnauthorized', '未授权保存（点击保存选择原文件）'),
+      saveFailed: editorMsg('editorSaveFailed', '保存失败'),
+      mismatch: editorMsg('editorPickMismatch', '所选文件与当前文档不一致，请选择当前文件'),
+      conflict: editorMsg('editorConflict', '文件已被其他程序修改，仍要覆盖保存吗？'),
+      overwrite: editorMsg('editorOverwrite', '覆盖保存'),
+      unsavedExit: editorMsg('editorUnsavedExit', '有未保存的修改，仍要退出编辑吗？'),
+      keepEditing: editorMsg('editorKeepEditing', '继续编辑'),
+      discardExit: editorMsg('editorDiscardExit', '放弃修改并退出'),
+      ok: editorMsg('editorOk', '确定'),
+      cancel: editorMsg('editorCancel', '取消'),
+      linkPrompt: editorMsg('editorLinkPrompt', '链接地址'),
+      tableHeader: editorMsg('editorTableHeader', '表头'),
+      tableCell: editorMsg('editorTableCell', '内容')
+    };
+    const TOOLBAR_DEFS = [
+      { cmd: 'h1', icon: 'H1', title: editorMsg('editorH1', '一级标题') },
+      { cmd: 'h2', icon: 'H2', title: editorMsg('editorH2', '二级标题') },
+      { cmd: 'h3', icon: 'H3', title: editorMsg('editorH3', '三级标题') },
+      { cmd: 'p', icon: '¶', title: editorMsg('editorParagraph', '正文') },
+      { sep: true },
+      { cmd: 'bold', icon: 'B', title: editorMsg('editorBold', '加粗') },
+      { cmd: 'italic', icon: 'I', title: editorMsg('editorItalic', '斜体') },
+      { cmd: 'strike', icon: 'S', title: editorMsg('editorStrike', '删除线') },
+      { cmd: 'code', icon: '</>', title: editorMsg('editorInlineCode', '行内代码') },
+      { cmd: 'codeblock', icon: '{ }', title: editorMsg('editorCodeBlock', '代码块') },
+      { sep: true },
+      { cmd: 'ul', icon: '•≡', title: editorMsg('editorBulletList', '无序列表') },
+      { cmd: 'ol', icon: '1≡', title: editorMsg('editorNumberedList', '有序列表') },
+      { cmd: 'quote', icon: '❝', title: editorMsg('editorQuote', '引用') },
+      { sep: true },
+      { cmd: 'link', icon: '⛓', title: editorMsg('editorLink', '插入链接') },
+      { cmd: 'table', icon: '⊞', title: editorMsg('editorTable', '插入表格') },
+      { cmd: 'hr', icon: '—', title: editorMsg('editorHr', '插入分割线') },
+      { sep: true },
+      { cmd: 'undo', icon: '↶', title: editorMsg('editorUndo', '撤销') },
+      { cmd: 'redo', icon: '↷', title: editorMsg('editorRedo', '重做') }
+    ];
+
+    const currentFileName = decodedPath.split('/').pop();
+    const BLOCK_TAGS = ['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'TABLE', 'HR', 'SECTION', 'ARTICLE', 'FIGURE', 'FIGCAPTION', 'DL', 'DT', 'DD'];
+    const BLOCKISH = ['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'TABLE', 'HR', 'SECTION', 'ARTICLE', 'FIGURE', 'FIGCAPTION', 'DL', 'DT', 'DD'];
+    const EDITOR_SANITIZE_OPTS = {
+      ALLOWED_TAGS: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a', 'ul', 'ol', 'li',
+                     'blockquote', 'code', 'pre', 'strong', 'em', 'b', 'i', 'img',
+                     'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'div', 'span',
+                     'br', 'hr', 'del', 's', 'ins', 'input',
+                     'details', 'summary', 'kbd', 'mark', 'sub', 'sup',
+                     'abbr', 'cite', 'q', 'time', 'dl', 'dt', 'dd', 'u', 'center'],
+      ALLOWED_ATTR: ['href', 'src', 'alt', 'class', 'id', 'align', 'width', 'height',
+                     'title', 'type', 'checked', 'disabled', 'start', 'value',
+                     'colspan', 'rowspan', 'border', 'cellpadding', 'cellspacing',
+                     'dir', 'lang', 'name', 'cite', 'abbr', 'open', 'datetime'],
+      ALLOW_DATA_ATTR: false,
+      ALLOW_UNKNOWN_PROTOCOLS: false,
+      ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|data|file):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i
+    };
+
+    let cleanMarked = null;
+    try {
+      if (marked && typeof marked.Marked === 'function') {
+        cleanMarked = new marked.Marked({ gfm: true, breaks: true });
+      }
+    } catch (error) {
+      cleanMarked = null;
+    }
+
+    let overlay = null;
+    let toolbarEl = null;
+    let richEl = null;
+    let sourceEl = null;
+    let statusEl = null;
+    let scrollEl = null;
+    let editing = false;
+    let viewMode = 'rich';
+    let dirty = false;
+    let lastSavedMd = '';
+    let baselineMtime = 0;
+    let fileHandle = null;
+    let handleGranted = false;
+    let saveTimer = null;
+    let saving = false;
+    let queuedSave = false;
+    let queuedGesture = false;
+    let savePromise = null;
+    let modalEl = null;
+
+    // ---- モーダルダイアログ ----
+    const showModal = (options) => new Promise((resolve) => {
+      if (modalEl) {
+        modalEl.remove();
+        modalEl = null;
+      }
+      const backdrop = document.createElement('div');
+      backdrop.className = 'editor-modal-backdrop';
+      const dialog = document.createElement('div');
+      dialog.className = 'editor-modal';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      const msg = document.createElement('p');
+      msg.className = 'editor-modal-msg';
+      msg.textContent = options.message || '';
+      dialog.appendChild(msg);
+      let inputEl = null;
+      if (options.input) {
+        inputEl = document.createElement('input');
+        inputEl.type = 'text';
+        inputEl.className = 'editor-modal-input';
+        inputEl.value = options.inputValue || '';
+        inputEl.placeholder = options.placeholder || '';
+        dialog.appendChild(inputEl);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'editor-modal-actions';
+      const finish = (value) => {
+        document.removeEventListener('keydown', onKey, true);
+        backdrop.remove();
+        if (modalEl === backdrop) modalEl = null;
+        resolve(value);
+      };
+      const buttons = options.buttons || [{ value: 'ok', label: EDITOR_LABELS.ok, primary: true }];
+      buttons.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'editor-btn' + (item.primary ? ' primary' : '');
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+          if (inputEl && item.value === 'ok') finish(inputEl.value.trim());
+          else finish(item.value);
+        });
+        actions.appendChild(btn);
+      });
+      dialog.appendChild(actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      modalEl = backdrop;
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          e.preventDefault();
+          finish(options.cancelValue !== undefined ? options.cancelValue : null);
+        } else if (e.key === 'Enter' && inputEl) {
+          e.stopPropagation();
+          e.preventDefault();
+          finish(inputEl.value.trim());
+        }
+      };
+      document.addEventListener('keydown', onKey, true);
+      setTimeout(() => {
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+        } else {
+          const primary = dialog.querySelector('.editor-btn.primary') || dialog.querySelector('.editor-btn');
+          if (primary) primary.focus();
+        }
+      }, 0);
+    });
+
+    // ---- IndexedDB に保存したファイルハンドル（次回以降の再選択を省略） ----
+    const openEditorDb = () => new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open('local-markdown-viewer-editor', 1);
+        req.onupgradeneeded = () => {
+          try { req.result.createObjectStore('handles'); } catch (error) { /* 無視 */ }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (error) {
+        resolve(null);
+      }
+    });
+    const loadHandleFromDb = async () => {
+      const db = await openEditorDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('handles', 'readonly');
+          const rq = tx.objectStore('handles').get(location.pathname);
+          rq.onsuccess = () => resolve(rq.result || null);
+          rq.onerror = () => resolve(null);
+        } catch (error) {
+          resolve(null);
+        }
+      });
+    };
+    const saveHandleToDb = async (handle) => {
+      const db = await openEditorDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction('handles', 'readwrite');
+        tx.objectStore('handles').put(handle, location.pathname);
+      } catch (error) { /* 無視 */ }
+    };
+    // 上書き前の内容をブラウザ側にスナップショットとして残す（最大3件）
+    const pushSnapshot = (md) => {
+      if (!md) return;
+      try {
+        const key = 'markdown-edit-snapshots:' + location.pathname;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (error) { list = []; }
+        if (!Array.isArray(list)) list = [];
+        const lastItem = list[list.length - 1];
+        if (lastItem && lastItem.md === md) return;
+        list.push({ t: Date.now(), md: md });
+        while (list.length > 3) list.shift();
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (error) { /* 容量超過などは無視 */ }
+    };
+
+    // ---- HTML → Markdown シリアライザ ----
+    const escapeInlineText = (text) => {
+      let out = text.replace(/\u00a0/g, ' ').replace(/<(?=[A-Za-z\/!?])/g, '&lt;');
+      // 行頭でブロック記法として解釈されうる文字をエスケープ
+      out = out.replace(/(^|\n)([ \t]*)(#{1,6}(?=\s)|>|[-+*](?=\s)|\d+(?=[.)]\s))/g, (m, nl, sp, tok) => {
+        if (/^\d+$/.test(tok)) return nl + sp + tok + '\\';
+        return nl + sp + '\\' + tok;
+      });
+      return out;
+    };
+    const serializeInlineNode = (node) => {
+      if (!node) return '';
+      if (node.nodeType === 3) return escapeInlineText(node.nodeValue || '');
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName;
+      if (tag === 'BR') return '  \n';
+      if (tag === 'STRONG' || tag === 'B') {
+        const inner = serializeInlineNodes(node.childNodes);
+        return inner.trim() ? '**' + inner + '**' : inner;
+      }
+      if (tag === 'EM' || tag === 'I') {
+        const inner = serializeInlineNodes(node.childNodes);
+        return inner.trim() ? '*' + inner + '*' : inner;
+      }
+      if (tag === 'DEL' || tag === 'S' || tag === 'STRIKE') {
+        const inner = serializeInlineNodes(node.childNodes);
+        return inner.trim() ? '~~' + inner + '~~' : inner;
+      }
+      if (tag === 'CODE') {
+        if (node.closest && node.closest('pre')) return node.textContent || '';
+        const t = node.textContent || '';
+        if (!t) return '';
+        if (t.indexOf('`') === -1) return '`' + t + '`';
+        return '`` ' + t + ' ``';
+      }
+      if (tag === 'A') {
+        const href = node.getAttribute('href') || '';
+        const inner = serializeInlineNodes(node.childNodes).trim();
+        if (!href) return inner;
+        const title = node.getAttribute('title') || '';
+        const text = inner || href;
+        return '[' + text + '](' + href + (title ? ' "' + title.replace(/"/g, '\\"') + '"' : '') + ')';
+      }
+      if (tag === 'IMG') {
+        const src = node.getAttribute('src') || '';
+        const alt = node.getAttribute('alt') || '';
+        const title = node.getAttribute('title');
+        if (!src) return '';
+        return '![' + alt + '](' + src + (title ? ' "' + title.replace(/"/g, '\\"') + '"' : '') + ')';
+      }
+      if (tag === 'INPUT') return '';
+      if (tag === 'U' || tag === 'SUB' || tag === 'SUP' || tag === 'KBD' || tag === 'MARK' || tag === 'ABBR') {
+        // Markdown に対応記法がないものは生HTMLとして保持
+        return node.outerHTML;
+      }
+      return serializeInlineNodes(node.childNodes);
+    };
+    const serializeInlineNodes = (nodes) => {
+      let out = '';
+      for (let i = 0; i < nodes.length; i++) out += serializeInlineNode(nodes[i]);
+      return out;
+    };
+    const containsBlockChild = (el) => {
+      for (let i = 0; i < el.childNodes.length; i++) {
+        const n = el.childNodes[i];
+        if (n.nodeType === 1 && BLOCK_TAGS.indexOf(n.tagName) !== -1) return true;
+      }
+      return false;
+    };
+    const serializeMixed = (nodes) => {
+      const blocks = [];
+      let inlineBuf = '';
+      const flush = () => {
+        const text = inlineBuf.replace(/^\s+|\s+$/g, '');
+        if (text) blocks.push(text);
+        inlineBuf = '';
+      };
+      Array.prototype.forEach.call(nodes, (node) => {
+        if (node.nodeType === 1 && BLOCK_TAGS.indexOf(node.tagName) !== -1) {
+          flush();
+          const md = serializeBlockNode(node);
+          if (md) blocks.push(md);
+        } else {
+          inlineBuf += serializeInlineNode(node);
+        }
+      });
+      flush();
+      return blocks.join('\n\n');
+    };
+    const serializePre = (el) => {
+      const codeEl = el.querySelector('code');
+      const target = codeEl || el;
+      const cls = (codeEl && codeEl.getAttribute('class')) || el.getAttribute('class') || '';
+      const langMatch = cls.match(/language-([A-Za-z0-9_+-]+)/);
+      const lang = langMatch ? langMatch[1] : '';
+      let code = (target.textContent || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
+      const fence = code.indexOf('```') !== -1 ? '~~~~' : '```';
+      return fence + lang + '\n' + code + '\n' + fence;
+    };
+    const serializeList = (el) => {
+      const ordered = el.tagName === 'OL';
+      const lines = [];
+      let index = 1;
+      if (ordered) {
+        const startAttr = parseInt(el.getAttribute('start') || '', 10);
+        if (!isNaN(startAttr)) index = startAttr;
+      }
+      Array.prototype.forEach.call(el.children, (li) => {
+        if (li.tagName !== 'LI') return;
+        const nested = [];
+        const contentNodes = [];
+        Array.prototype.forEach.call(li.childNodes, (ch) => {
+          if (ch.nodeType === 1 && (ch.tagName === 'UL' || ch.tagName === 'OL')) nested.push(ch);
+          else contentNodes.push(ch);
+        });
+        let checkbox = null;
+        contentNodes.forEach((n) => {
+          if (!checkbox && n.nodeType === 1 && n.tagName === 'INPUT' && (n.getAttribute('type') || '').toLowerCase() === 'checkbox') checkbox = n;
+        });
+        let marker = ordered ? (index++) + '. ' : '- ';
+        if (checkbox) marker += (checkbox.checked || checkbox.hasAttribute('checked')) ? '[x] ' : '[ ] ';
+        const md = serializeMixed(contentNodes).trim();
+        const mdLines = md ? md.split('\n') : [''];
+        const first = mdLines.shift() || '';
+        lines.push(marker + first);
+        const pad = ordered ? ' '.repeat(String(Math.max(1, index - 1)).length + 2) : '  ';
+        mdLines.forEach((line) => lines.push(line ? pad + line : ''));
+        nested.forEach((nl) => {
+          const sub = serializeBlockNode(nl);
+          sub.split('\n').forEach((line) => lines.push(line ? '    ' + line : ''));
+        });
+      });
+      return lines.join('\n');
+    };
+    const serializeTable = (el) => {
+      const rows = [];
+      let hasComplex = false;
+      Array.prototype.forEach.call(el.querySelectorAll('tr'), (tr) => {
+        const cells = [];
+        Array.prototype.forEach.call(tr.children, (cell) => {
+          if (cell.tagName !== 'TH' && cell.tagName !== 'TD') return;
+          if ((cell.colSpan && cell.colSpan > 1) || (cell.rowSpan && cell.rowSpan > 1)) hasComplex = true;
+          const text = serializeInlineNodes(cell.childNodes).replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|').trim();
+          cells.push(text);
+        });
+        if (cells.length) rows.push(cells);
+      });
+      if (!rows.length) return '';
+      if (hasComplex) return el.outerHTML;
+      const colCount = rows.reduce((max, r) => Math.max(max, r.length), 0);
+      const padRow = (r) => {
+        const copy = r.slice();
+        while (copy.length < colCount) copy.push('');
+        return '| ' + copy.join(' | ') + ' |';
+      };
+      const sep = '| ' + new Array(colCount + 1).join('--- |');
+      const out = [padRow(rows[0]), sep.replace(/\|$/, '|')];
+      for (let i = 1; i < rows.length; i++) out.push(padRow(rows[i]));
+      return out.join('\n');
+    };
+    const serializeBlockNode = (el) => {
+      const tag = el.tagName;
+      if (tag === 'HR') return '---';
+      if (/^H[1-6]$/.test(tag)) {
+        const level = parseInt(tag.charAt(1), 10);
+        const text = serializeInlineNodes(el.childNodes).replace(/\s+/g, ' ').trim();
+        return text ? '#'.repeat(level) + ' ' + text : '';
+      }
+      if (tag === 'PRE') return serializePre(el);
+      if (tag === 'BLOCKQUOTE') {
+        const inner = serializeMixed(el.childNodes);
+        return inner.split('\n').map((line) => (line.length ? '> ' + line : '>')).join('\n');
+      }
+      if (tag === 'UL' || tag === 'OL') return serializeList(el);
+      if (tag === 'TABLE') return serializeTable(el);
+      if (containsBlockChild(el)) return serializeMixed(el.childNodes);
+      return serializeInlineNodes(el.childNodes).replace(/^\s+|\s+$/g, '');
+    };
+    const serializeWrapper = (el) => serializeMixed(el.childNodes).replace(/\s+$/g, '').replace(/\n+$/g, '');
+    const serializeRich = () => {
+      if (!richEl) return lastSavedMd || '';
+      const parts = [richEl.dataset.front || '', richEl.dataset.lead || ''];
+      Array.prototype.forEach.call(richEl.children, (block) => {
+        if (!block.classList || !block.classList.contains('wys-block')) return;
+        let md = block.dataset.md || '';
+        if (block.dataset.dirty === '1') {
+          md = serializeWrapper(block);
+          block.dataset.md = md;
+        }
+        parts.push(md + (block.dataset.trail || ''));
+      });
+      return parts.join('');
+    };
+    const refreshDirtyBlocks = () => {
+      if (!richEl) return;
+      Array.prototype.forEach.call(richEl.children, (block) => {
+        if (!block.classList || !block.classList.contains('wys-block')) return;
+        if (block.innerHTML !== block.dataset.snapHtml) {
+          block.dataset.dirty = '1';
+          block.dataset.md = serializeWrapper(block);
+        }
+      });
+    };
+    const getMarkdown = () => {
+      if (viewMode === 'source' && sourceEl) return sourceEl.value;
+      refreshDirtyBlocks();
+      return serializeRich();
+    };
+
+    // ---- Markdown → 编辑用クリーンHTML（装飾なし・サニタイズ済み） ----
+    const sanitizeEditorHtml = (html) => {
+      try {
+        return DOMPurify.sanitize(html, EDITOR_SANITIZE_OPTS);
+      } catch (error) {
+        return escapeHtml(html);
+      }
+    };
+    const splitFrontmatterRaw = (md) => {
+      const info = extractFrontmatter(md);
+      if (!info || typeof info.rest !== 'string') return { front: '', body: md };
+      return { front: md.slice(0, md.length - info.rest.length), body: info.rest };
+    };
+    const buildRichContent = (md) => {
+      if (!richEl) return;
+      const parts = splitFrontmatterRaw(md || '');
+      richEl.dataset.front = parts.front || '';
+      richEl.dataset.lead = '';
+      richEl.innerHTML = '';
+      if (!cleanMarked) {
+        // フォールバック（通常は到達しない）: 全文を1ブロックとして表示
+        const wrap = document.createElement('div');
+        wrap.className = 'wys-block';
+        wrap.textContent = md || '';
+        wrap.dataset.md = md || '';
+        wrap.dataset.trail = '';
+        wrap.dataset.snapHtml = wrap.innerHTML;
+        richEl.appendChild(wrap);
+        return;
+      }
+      let tokens = [];
+      try {
+        tokens = cleanMarked.lexer(parts.body || '');
+      } catch (error) {
+        tokens = [];
+      }
+      tokens.forEach((tok) => {
+        if (tok.type === 'space') {
+          const last = richEl.lastElementChild;
+          if (last) last.dataset.trail = (last.dataset.trail || '') + tok.raw;
+          else richEl.dataset.lead = (richEl.dataset.lead || '') + tok.raw;
+          return;
+        }
+        let html = '';
+        try {
+          html = cleanMarked.parser([tok]);
+        } catch (error) {
+          html = '<p>' + escapeHtml(tok.raw || '') + '</p>';
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'wys-block';
+        wrap.innerHTML = sanitizeEditorHtml(html);
+        const raw = tok.raw || '';
+        const trailMatch = raw.match(/\s*$/);
+        const trail = trailMatch ? trailMatch[0] : '';
+        wrap.dataset.md = raw.slice(0, raw.length - trail.length);
+        wrap.dataset.trail = trail;
+        wrap.dataset.snapHtml = wrap.innerHTML;
+        richEl.appendChild(wrap);
+      });
+      if (!richEl.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'wys-block';
+        empty.innerHTML = '<p><br></p>';
+        empty.dataset.md = '';
+        empty.dataset.trail = '';
+        empty.dataset.snapHtml = empty.innerHTML;
+        richEl.appendChild(empty);
+      }
+    };
+
+    // ---- ステータス表示・自動保存 ----
+    const setStatus = (state, detail) => {
+      if (!statusEl) return;
+      statusEl.dataset.state = state;
+      if (state === 'saved') statusEl.textContent = EDITOR_LABELS.saved;
+      else if (state === 'dirty') statusEl.textContent = EDITOR_LABELS.dirty;
+      else if (state === 'saving') statusEl.textContent = EDITOR_LABELS.saving;
+      else if (state === 'unauthorized') statusEl.textContent = EDITOR_LABELS.unauthorized;
+      else statusEl.textContent = detail || EDITOR_LABELS.saveFailed;
+    };
+    const scheduleAutoSave = () => {
+      if (!handleGranted) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveTimer = null;
+        if (editing && dirty && handleGranted) saveNow(false);
+      }, 900);
+    };
+    const markDirty = () => {
+      dirty = true;
+      if (handleGranted) {
+        setStatus('dirty');
+        scheduleAutoSave();
+      } else {
+        setStatus('unauthorized');
+      }
+    };
+
+    // ---- ファイルハンドルの取得（初回のみピッカー、以後は権限確認） ----
+    const nameMatches = (handle) => handle && typeof handle.name === 'string' && handle.name.toLowerCase() === currentFileName.toLowerCase();
+    const ensureHandle = async (allowPrompt) => {
+      const readMtime = async (handle) => {
+        try {
+          const file = await handle.getFile();
+          baselineMtime = file.lastModified || 0;
+        } catch (error) { /* 無視 */ }
+      };
+      if (fileHandle) {
+        let perm = 'prompt';
+        try { perm = await fileHandle.queryPermission({ mode: 'readwrite' }); } catch (error) { perm = 'granted'; }
+        if (perm === 'granted') {
+          handleGranted = true;
+          if (!baselineMtime) await readMtime(fileHandle);
+          return fileHandle;
+        }
+        if (allowPrompt) {
+          try { perm = await fileHandle.requestPermission({ mode: 'readwrite' }); } catch (error) { perm = 'denied'; }
+          if (perm === 'granted') {
+            handleGranted = true;
+            await readMtime(fileHandle);
+            return fileHandle;
+          }
+        }
+        fileHandle = null;
+        handleGranted = false;
+      }
+      const stored = await loadHandleFromDb();
+      if (nameMatches(stored)) {
+        try {
+          let perm = await stored.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted' && allowPrompt) perm = await stored.requestPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            fileHandle = stored;
+            handleGranted = true;
+            await readMtime(stored);
+            return stored;
+          }
+        } catch (error) { /* 無視 */ }
+      }
+      if (!allowPrompt) return null;
+      if (typeof window.showOpenFilePicker !== 'function') {
+        const err = new Error('File System Access API is not available');
+        err.code = 'Unsupported';
+        throw err;
+      }
+      let handles;
+      try {
+        handles = await window.showOpenFilePicker({
+          multiple: false,
+          excludeAcceptAllOption: false,
+          types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md', '.markdown', '.mkdn'] } }]
+        });
+      } catch (error) {
+        const err = new Error((error && error.message) || 'aborted');
+        err.code = (error && error.name) || 'AbortError';
+        throw err;
+      }
+      const picked = handles && handles[0];
+      if (!picked) {
+        const err = new Error('aborted');
+        err.code = 'AbortError';
+        throw err;
+      }
+      if (!nameMatches(picked)) {
+        const err = new Error('mismatch');
+        err.code = 'Mismatch';
+        throw err;
+      }
+      fileHandle = picked;
+      handleGranted = true;
+      saveHandleToDb(picked);
+      await readMtime(picked);
+      return picked;
+    };
+
+    const saveNow = (userGesture) => {
+      if (savePromise) {
+        queuedSave = true;
+        queuedGesture = queuedGesture || !!userGesture;
+        return savePromise.then(() => !dirty);
+      }
+      const run = async () => {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        if (!handleGranted) {
+          let handle = null;
+          try {
+            handle = await ensureHandle(!!userGesture);
+          } catch (error) {
+            const code = error && error.code;
+            if (code === 'Mismatch') setStatus('error', EDITOR_LABELS.mismatch);
+            else if (code === 'AbortError' || code === 'Abort') {
+              if (dirty) setStatus(handleGranted ? 'dirty' : 'unauthorized');
+            } else setStatus('error', (error && error.message) || EDITOR_LABELS.saveFailed);
+            return false;
+          }
+          if (!handle) {
+            if (dirty) setStatus('unauthorized');
+            return false;
+          }
+        }
+        saving = true;
+        setStatus('saving');
+        try {
+          let md = getMarkdown();
+          if (baselineMtime) {
+            try {
+              const disk = await fileHandle.getFile();
+              if (disk.lastModified !== baselineMtime && md !== lastSavedMd) {
+                const overwrite = await showModal({
+                  message: EDITOR_LABELS.conflict,
+                  buttons: [
+                    { value: 'overwrite', label: EDITOR_LABELS.overwrite, primary: true },
+                    { value: 'cancel', label: EDITOR_LABELS.cancel, cancelValue: null }
+                  ]
+                });
+                if (overwrite !== 'overwrite') {
+                  setStatus(handleGranted ? 'dirty' : 'unauthorized');
+                  return false;
+                }
+                md = getMarkdown();
+              }
+            } catch (error) { /* 取得失敗は無視 */ }
+          }
+          const writable = await fileHandle.createWritable();
+          await writable.write(md);
+          await writable.close();
+          pushSnapshot(lastSavedMd || originalMarkdownSource);
+          lastSavedMd = md;
+          dirty = false;
+          try {
+            const after = await fileHandle.getFile();
+            baselineMtime = after.lastModified || 0;
+          } catch (error) { /* 無視 */ }
+          setStatus('saved');
+          return true;
+        } catch (error) {
+          setStatus('error', (error && error.message) || EDITOR_LABELS.saveFailed);
+          return false;
+        } finally {
+          saving = false;
+          if (queuedSave) {
+            queuedSave = false;
+            const gesture = queuedGesture;
+            queuedGesture = false;
+            setTimeout(() => {
+              if (editing && (dirty || gesture)) saveNow(gesture || handleGranted);
+            }, 0);
+          }
+        }
+      };
+      savePromise = run();
+      savePromise.then(() => { savePromise = null; }, () => { savePromise = null; });
+      return savePromise;
+    };
+
+    // ---- ツールバーコマンド ----
+    const findCurrentWrapper = () => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      const node = sel.getRangeAt(0).startContainer;
+      let n = node.nodeType === 1 ? node : node.parentElement;
+      while (n && n !== richEl) {
+        if (n.parentElement === richEl && n.classList.contains('wys-block')) return n;
+        n = n.parentElement;
+      }
+      return null;
+    };
+    const findBlockAncestor = (node) => {
+      let n = node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+      while (n && n !== richEl) {
+        if (n.parentElement === richEl && n.classList && n.classList.contains('wys-block')) return n;
+        if (/^(P|H[1-6]|LI|TD|TH|BLOCKQUOTE|PRE)$/.test(n.tagName)) return n;
+        n = n.parentElement;
+      }
+      return null;
+    };
+    const afterCommand = () => {
+      refreshDirtyBlocks();
+      markDirty();
+    };
+    const toggleInlineCode = () => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      if (range.collapsed || !richEl.contains(range.commonAncestorContainer)) return;
+      const blockA = findBlockAncestor(range.startContainer);
+      const blockB = findBlockAncestor(range.endContainer);
+      if (!blockA || blockA !== blockB) return;
+      let n = range.commonAncestorContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      let code = null;
+      while (n && n !== richEl) {
+        if (n.tagName === 'CODE') { code = n; break; }
+        n = n.parentElement;
+      }
+      if (code) {
+        const parent = code.parentNode;
+        while (code.firstChild) parent.insertBefore(code.firstChild, code);
+        parent.removeChild(code);
+        return;
+      }
+      const wrapper = document.createElement('code');
+      try {
+        range.surroundContents(wrapper);
+      } catch (error) {
+        try {
+          const frag = range.extractContents();
+          wrapper.appendChild(frag);
+          range.insertNode(wrapper);
+        } catch (err) {
+          return;
+        }
+      }
+      const r2 = document.createRange();
+      r2.selectNodeContents(wrapper);
+      sel.removeAllRanges();
+      sel.addRange(r2);
+    };
+    const convertToCodeBlock = () => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      if (!richEl.contains(range.commonAncestorContainer)) return;
+      const block = findBlockAncestor(range.endContainer);
+      if (!block || block.tagName === 'PRE' || block.tagName === 'TABLE' || block.tagName === 'TD' || block.tagName === 'TH') return;
+      const codeText = range.toString() || (block.textContent || '');
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      code.textContent = codeText || '';
+      pre.appendChild(code);
+      if (block.parentElement === richEl && block.classList.contains('wys-block')) {
+        block.innerHTML = '';
+        block.appendChild(pre);
+      } else {
+        block.parentNode.replaceChild(pre, block);
+      }
+      richEl.focus();
+      const r2 = document.createRange();
+      r2.selectNodeContents(code);
+      const sel2 = window.getSelection();
+      sel2.removeAllRanges();
+      sel2.addRange(r2);
+    };
+    const normalizeUrl = (raw) => {
+      const v = (raw || '').trim();
+      if (!v) return '';
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v) || v.charAt(0) === '#' || v.charAt(0) === '/' || v.charAt(0) === '.') return v;
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'mailto:' + v;
+      return 'https://' + v;
+    };
+    const insertLink = async () => {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      if (!richEl.contains(range.commonAncestorContainer)) return;
+      let n = range.commonAncestorContainer;
+      n = n.nodeType === 1 ? n : n.parentElement;
+      let anchor = null;
+      while (n && n !== richEl) {
+        if (n.tagName === 'A') { anchor = n; break; }
+        n = n.parentElement;
+      }
+      const buttons = [
+        { value: 'ok', label: EDITOR_LABELS.ok, primary: true },
+        { value: null, label: EDITOR_LABELS.cancel }
+      ];
+      if (anchor) {
+        const next = await showModal({ message: EDITOR_LABELS.linkPrompt, input: true, inputValue: anchor.getAttribute('href') || '', buttons: buttons, cancelValue: null });
+        if (next === null || next === undefined) { richEl.focus(); return; }
+        if (next === '') {
+          const parent = anchor.parentNode;
+          while (anchor.firstChild) parent.insertBefore(anchor.firstChild, anchor);
+          parent.removeChild(anchor);
+        } else {
+          anchor.setAttribute('href', normalizeUrl(next));
+        }
+        richEl.focus();
+        afterCommand();
+        return;
+      }
+      const savedRange = range.cloneRange();
+      const selectedText = savedRange.toString();
+      const url = await showModal({ message: EDITOR_LABELS.linkPrompt, input: true, inputValue: '', buttons: buttons, cancelValue: null });
+      richEl.focus();
+      if (!url) return;
+      const href = normalizeUrl(url);
+      if (!href) return;
+      const a = document.createElement('a');
+      a.setAttribute('href', href);
+      a.textContent = selectedText || href;
+      try {
+        savedRange.deleteContents();
+        savedRange.insertNode(a);
+        const r2 = document.createRange();
+        r2.selectNodeContents(a);
+        const sel2 = window.getSelection();
+        sel2.removeAllRanges();
+        sel2.addRange(r2);
+      } catch (error) { /* 無視 */ }
+      afterCommand();
+    };
+    const insertTable = () => {
+      richEl.focus();
+      const wrap = findCurrentWrapper();
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const trh = document.createElement('tr');
+      for (let i = 1; i <= 2; i++) {
+        const th = document.createElement('th');
+        th.textContent = EDITOR_LABELS.tableHeader + ' ' + i;
+        trh.appendChild(th);
+      }
+      thead.appendChild(trh);
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      const trb = document.createElement('tr');
+      for (let i = 1; i <= 2; i++) {
+        const td = document.createElement('td');
+        td.textContent = EDITOR_LABELS.tableCell;
+        trb.appendChild(td);
+      }
+      tbody.appendChild(trb);
+      table.appendChild(tbody);
+      const target = wrap || richEl;
+      target.appendChild(table);
+      const para = document.createElement('p');
+      para.appendChild(document.createElement('br'));
+      target.appendChild(para);
+      const sel = window.getSelection();
+      const r = document.createRange();
+      r.selectNodeContents(trh.querySelector('th'));
+      sel.removeAllRanges();
+      sel.addRange(r);
+      richEl.focus();
+      afterCommand();
+    };
+    const runCommand = (cmd) => {
+      if (!editing || viewMode !== 'rich' || !richEl) return;
+      try {
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand('defaultParagraphSeparator', false, 'p');
+      } catch (error) { /* 無視 */ }
+      richEl.focus();
+      try {
+        if (cmd === 'bold') document.execCommand('bold', false, null);
+        else if (cmd === 'italic') document.execCommand('italic', false, null);
+        else if (cmd === 'strike') document.execCommand('strikeThrough', false, null);
+        else if (cmd === 'ul') document.execCommand('insertUnorderedList', false, null);
+        else if (cmd === 'ol') document.execCommand('insertOrderedList', false, null);
+        else if (cmd === 'h1' || cmd === 'h2' || cmd === 'h3') document.execCommand('formatBlock', false, '<' + cmd + '>');
+        else if (cmd === 'p') document.execCommand('formatBlock', false, '<p>');
+        else if (cmd === 'quote') {
+          const sel = window.getSelection();
+          let insideQuote = false;
+          if (sel && sel.rangeCount) {
+            let n = sel.getRangeAt(0).startContainer;
+            n = n.nodeType === 1 ? n : n.parentElement;
+            while (n && n !== richEl) { if (n.tagName === 'BLOCKQUOTE') { insideQuote = true; break; } n = n.parentElement; }
+          }
+          document.execCommand('formatBlock', false, insideQuote ? '<p>' : '<blockquote>');
+        }
+        else if (cmd === 'undo') document.execCommand('undo', false, null);
+        else if (cmd === 'redo') document.execCommand('redo', false, null);
+        else if (cmd === 'code') toggleInlineCode();
+        else if (cmd === 'codeblock') convertToCodeBlock();
+        else if (cmd === 'link') { insertLink(); return; }
+        else if (cmd === 'table') { insertTable(); return; }
+        else if (cmd === 'hr') document.execCommand('insertHorizontalRule', false, null);
+      } catch (error) { /* 無視 */ }
+      afterCommand();
+    };
+
+    // ---- 视图切换（リッチ / ソース） ----
+    const setViewMode = (next, skipSync) => {
+      if (!editing || !richEl || !sourceEl) return;
+      const prev = viewMode;
+      if (next === prev && !skipSync) return;
+      if (next === 'source') {
+        if (prev === 'rich' || skipSync) sourceEl.value = serializeRich();
+        viewMode = 'source';
+        richEl.hidden = true;
+        sourceEl.hidden = false;
+        toolbarEl.hidden = true;
+        setTimeout(() => { try { sourceEl.focus(); } catch (error) { /* 無視 */ } }, 0);
+      } else {
+        if (prev === 'source' || skipSync) buildRichContent(sourceEl.value);
+        viewMode = 'rich';
+        sourceEl.hidden = true;
+        richEl.hidden = false;
+        toolbarEl.hidden = false;
+        setTimeout(() => { try { richEl.focus(); } catch (error) { /* 無視 */ } }, 0);
+      }
+    };
+
+    // ---- 画面構築・編集開始・終了 ----
+    const buildOverlay = () => {
+      if (overlay) return;
+      overlay = document.createElement('div');
+      overlay.className = 'editor-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      const bar = document.createElement('div');
+      bar.className = 'editor-bar';
+      const titleEl = document.createElement('span');
+      titleEl.className = 'editor-filename';
+      titleEl.textContent = currentFileName;
+      titleEl.title = currentFileName;
+      statusEl = document.createElement('span');
+      statusEl.className = 'editor-status';
+      const spacer = document.createElement('span');
+      spacer.className = 'editor-spacer';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'editor-btn primary';
+      saveBtn.textContent = EDITOR_LABELS.save;
+      saveBtn.addEventListener('click', () => { saveNow(true); });
+      const exitBtn = document.createElement('button');
+      exitBtn.type = 'button';
+      exitBtn.className = 'editor-btn';
+      exitBtn.textContent = EDITOR_LABELS.exit;
+      exitBtn.addEventListener('click', () => { exitEditor(); });
+      bar.appendChild(titleEl);
+      bar.appendChild(statusEl);
+      bar.appendChild(spacer);
+      bar.appendChild(saveBtn);
+      bar.appendChild(exitBtn);
+
+      toolbarEl = document.createElement('div');
+      toolbarEl.className = 'editor-toolbar';
+      TOOLBAR_DEFS.forEach((def) => {
+        if (def.sep) {
+          const sep = document.createElement('span');
+          sep.className = 'editor-tool-sep';
+          toolbarEl.appendChild(sep);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'editor-tool';
+        btn.textContent = def.icon;
+        btn.title = def.title;
+        btn.setAttribute('aria-label', def.title);
+        btn.dataset.cmd = def.cmd;
+        btn.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        btn.addEventListener('click', (e) => { e.preventDefault(); runCommand(def.cmd); });
+        toolbarEl.appendChild(btn);
+      });
+
+      scrollEl = document.createElement('div');
+      scrollEl.className = 'editor-scroll';
+      richEl = document.createElement('div');
+      richEl.className = 'markdown-body editor-rich';
+      richEl.setAttribute('contenteditable', 'true');
+      richEl.setAttribute('spellcheck', 'false');
+      sourceEl = document.createElement('textarea');
+      sourceEl.className = 'editor-source';
+      sourceEl.setAttribute('spellcheck', 'false');
+      sourceEl.hidden = true;
+      scrollEl.appendChild(richEl);
+      scrollEl.appendChild(sourceEl);
+      overlay.appendChild(bar);
+      overlay.appendChild(toolbarEl);
+      overlay.appendChild(scrollEl);
+      document.body.appendChild(overlay);
+
+      richEl.addEventListener('input', () => { refreshDirtyBlocks(); markDirty(); });
+      sourceEl.addEventListener('input', () => { markDirty(); });
+      richEl.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+          e.preventDefault();
+          saveNow(true);
+        } else if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          try { document.execCommand('insertText', false, '  '); } catch (error) { /* 無視 */ }
+          afterCommand();
+        }
+      });
+      sourceEl.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+          e.preventDefault();
+          saveNow(true);
+        } else if (e.key === 'Tab' && !e.shiftKey) {
+          e.preventDefault();
+          const start = sourceEl.selectionStart;
+          const end = sourceEl.selectionEnd;
+          sourceEl.setRangeText('  ', start, end, 'end');
+          markDirty();
+        }
+      });
+    };
+    const closeEditor = () => {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      if (modalEl) {
+        modalEl.remove();
+        modalEl = null;
+      }
+      if (overlay) overlay.remove();
+      overlay = null;
+      toolbarEl = null;
+      richEl = null;
+      sourceEl = null;
+      statusEl = null;
+      scrollEl = null;
+      editing = false;
+      document.body.classList.remove('md-editor-open');
+    };
+    const enter = (mode) => {
+      if (editing) {
+        if (mode && mode !== viewMode) setViewMode(mode);
+        return;
+      }
+      editing = true;
+      dirty = false;
+      viewMode = 'rich';
+      baselineMtime = 0;
+      lastSavedMd = originalMarkdownSource;
+      buildOverlay();
+      document.body.classList.add('md-editor-open');
+      try {
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand('defaultParagraphSeparator', false, 'p');
+      } catch (error) { /* 無視 */ }
+      buildRichContent(originalMarkdownSource);
+      richEl.hidden = false;
+      sourceEl.hidden = true;
+      toolbarEl.hidden = false;
+      setStatus('saved');
+      if (mode === 'source') setViewMode('source', false);
+      setTimeout(() => {
+        try { (viewMode === 'rich' ? richEl : sourceEl).focus(); } catch (error) { /* 無視 */ }
+      }, 0);
+      // 保存済みハンドルの復元（すでに権限が granted の場合のみ）
+      (async () => {
+        try {
+          const stored = await loadHandleFromDb();
+          if (!nameMatches(stored)) return;
+          const perm = await stored.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            fileHandle = stored;
+            handleGranted = true;
+            try {
+              const file = await stored.getFile();
+              baselineMtime = file.lastModified || 0;
+            } catch (error) { /* 無視 */ }
+            if (editing && dirty) setStatus('dirty');
+          }
+        } catch (error) { /* 無視 */ }
+      })();
+    };
+    const exitEditor = async () => {
+      if (!editing) return;
+      const md = getMarkdown();
+      const changed = md !== lastSavedMd;
+      if (!changed) {
+        closeEditor();
+        return;
+      }
+      let ok = false;
+      if (handleGranted) ok = await saveNow(false);
+      else ok = await saveNow(true);
+      if (ok) {
+        closeEditor();
+        try { location.reload(); } catch (error) { /* 無視 */ }
+        return;
+      }
+      const choice = await showModal({
+        message: EDITOR_LABELS.unsavedExit,
+        buttons: [
+          { value: 'keep', label: EDITOR_LABELS.keepEditing, primary: true },
+          { value: 'discard', label: EDITOR_LABELS.discardExit }
+        ]
+      });
+      if (choice === 'discard') closeEditor();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || modalEl || e.ctrlKey === false && e.metaKey === false) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'e' || e.key === 'E')) {
+        if (!editing) {
+          e.preventDefault();
+          enter('rich');
+        }
+      }
+    });
+
+    window.__localMarkdownViewerEditor = {
+      enter: function(mode) { enter(mode); },
+      exit: function() { exitEditor(); },
+      toggleSource: function() {
+        if (!editing) { enter('source'); return; }
+        setViewMode(viewMode === 'rich' ? 'source' : 'rich');
+      },
+      isEditing: function() { return editing; },
+      getMode: function() { return editing ? viewMode : 'preview'; },
+      save: function() { return saveNow(true); },
+      hasChanges: function() { return editing && getMarkdown() !== lastSavedMd; }
+    };
   })();
 
   // 重い処理を非同期化してページ表示を高速化

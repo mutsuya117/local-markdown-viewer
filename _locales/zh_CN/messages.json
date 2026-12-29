@@ -235,6 +235,174 @@
     "message": "更新历史",
     "description": "更新历史部分的标题"
   },
+  "changelog_1_6_0_a": {
+    "message": "右键面板新增「编辑文档」，可在页面内以记事本式富文本直接编辑 Markdown（标题、加粗/斜体/删除线、行内代码/代码块、列表、引用、链接、表格、分割线、撤销/重做），「查看源码」可切换 Markdown 源码视图",
+    "description": "v1.6.0 编辑功能 changelog_1_6_0_a"
+  },
+  "changelog_1_6_0_b": {
+    "message": "首次保存时选择一次当前文件授权，之后输入停顿自动保存回原文件（Ctrl+S 立即保存），并在写入前留存扩展侧快照（最多 3 份）；退出编辑前自动保存并刷新预览",
+    "description": "v1.6.0 编辑功能 changelog_1_6_0_b"
+  },
+  "changelog_1_6_0_c": {
+    "message": "仅修改过的块会重新生成 Markdown，未改动的块（含 frontmatter、公式、Mermaid）保持原文不变；编辑功能仅主页面支持（导出 HTML 无文件句柄，不参与写回）",
+    "description": "v1.6.0 编辑功能 changelog_1_6_0_c"
+  },
+  "ctxEdit": {
+    "message": "编辑文档",
+    "description": "v1.6.0 编辑功能 ctxEdit"
+  },
+  "ctxViewSource": {
+    "message": "查看源码",
+    "description": "v1.6.0 编辑功能 ctxViewSource"
+  },
+  "ctxRichView": {
+    "message": "所见即所得",
+    "description": "v1.6.0 编辑功能 ctxRichView"
+  },
+  "ctxExitEdit": {
+    "message": "退出编辑",
+    "description": "v1.6.0 编辑功能 ctxExitEdit"
+  },
+  "editorSave": {
+    "message": "保存",
+    "description": "v1.6.0 编辑功能 editorSave"
+  },
+  "editorExit": {
+    "message": "退出编辑",
+    "description": "v1.6.0 编辑功能 editorExit"
+  },
+  "editorSaved": {
+    "message": "已保存",
+    "description": "v1.6.0 编辑功能 editorSaved"
+  },
+  "editorDirty": {
+    "message": "未保存",
+    "description": "v1.6.0 编辑功能 editorDirty"
+  },
+  "editorSaving": {
+    "message": "保存中…",
+    "description": "v1.6.0 编辑功能 editorSaving"
+  },
+  "editorUnauthorized": {
+    "message": "未授权保存（点击保存选择原文件）",
+    "description": "v1.6.0 编辑功能 editorUnauthorized"
+  },
+  "editorSaveFailed": {
+    "message": "保存失败",
+    "description": "v1.6.0 编辑功能 editorSaveFailed"
+  },
+  "editorPickMismatch": {
+    "message": "所选文件与当前文档不一致，请选择当前文件",
+    "description": "v1.6.0 编辑功能 editorPickMismatch"
+  },
+  "editorConflict": {
+    "message": "文件已被其他程序修改，仍要覆盖保存吗？",
+    "description": "v1.6.0 编辑功能 editorConflict"
+  },
+  "editorOverwrite": {
+    "message": "覆盖保存",
+    "description": "v1.6.0 编辑功能 editorOverwrite"
+  },
+  "editorUnsavedExit": {
+    "message": "有未保存的修改，仍要退出编辑吗？",
+    "description": "v1.6.0 编辑功能 editorUnsavedExit"
+  },
+  "editorKeepEditing": {
+    "message": "继续编辑",
+    "description": "v1.6.0 编辑功能 editorKeepEditing"
+  },
+  "editorDiscardExit": {
+    "message": "放弃修改并退出",
+    "description": "v1.6.0 编辑功能 editorDiscardExit"
+  },
+  "editorOk": {
+    "message": "确定",
+    "description": "v1.6.0 编辑功能 editorOk"
+  },
+  "editorCancel": {
+    "message": "取消",
+    "description": "v1.6.0 编辑功能 editorCancel"
+  },
+  "editorLinkPrompt": {
+    "message": "链接地址",
+    "description": "v1.6.0 编辑功能 editorLinkPrompt"
+  },
+  "editorTableHeader": {
+    "message": "表头",
+    "description": "v1.6.0 编辑功能 editorTableHeader"
+  },
+  "editorTableCell": {
+    "message": "内容",
+    "description": "v1.6.0 编辑功能 editorTableCell"
+  },
+  "editorH1": {
+    "message": "一级标题",
+    "description": "v1.6.0 编辑功能 editorH1"
+  },
+  "editorH2": {
+    "message": "二级标题",
+    "description": "v1.6.0 编辑功能 editorH2"
+  },
+  "editorH3": {
+    "message": "三级标题",
+    "description": "v1.6.0 编辑功能 editorH3"
+  },
+  "editorParagraph": {
+    "message": "正文",
+    "description": "v1.6.0 编辑功能 editorParagraph"
+  },
+  "editorBold": {
+    "message": "加粗",
+    "description": "v1.6.0 编辑功能 editorBold"
+  },
+  "editorItalic": {
+    "message": "斜体",
+    "description": "v1.6.0 编辑功能 editorItalic"
+  },
+  "editorStrike": {
+    "message": "删除线",
+    "description": "v1.6.0 编辑功能 editorStrike"
+  },
+  "editorInlineCode": {
+    "message": "行内代码",
+    "description": "v1.6.0 编辑功能 editorInlineCode"
+  },
+  "editorCodeBlock": {
+    "message": "代码块",
+    "description": "v1.6.0 编辑功能 editorCodeBlock"
+  },
+  "editorBulletList": {
+    "message": "无序列表",
+    "description": "v1.6.0 编辑功能 editorBulletList"
+  },
+  "editorNumberedList": {
+    "message": "有序列表",
+    "description": "v1.6.0 编辑功能 editorNumberedList"
+  },
+  "editorQuote": {
+    "message": "引用",
+    "description": "v1.6.0 编辑功能 editorQuote"
+  },
+  "editorLink": {
+    "message": "插入链接",
+    "description": "v1.6.0 编辑功能 editorLink"
+  },
+  "editorTable": {
+    "message": "插入表格",
+    "description": "v1.6.0 编辑功能 editorTable"
+  },
+  "editorHr": {
+    "message": "插入分割线",
+    "description": "v1.6.0 编辑功能 editorHr"
+  },
+  "editorUndo": {
+    "message": "撤销",
+    "description": "v1.6.0 编辑功能 editorUndo"
+  },
+  "editorRedo": {
+    "message": "重做",
+    "description": "v1.6.0 编辑功能 editorRedo"
+  },
   "changelog_1_5_0_a": {
     "message": "目录面板自动调节宽度：按目录内容与缩进自适应，过长标题自动换行，不再出现横向滚动条",
     "description": "v1.5.0更改1"
