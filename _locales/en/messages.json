@@ -638,5 +638,13 @@
   "changelog_1_6_0_k": {
     "message": "Blank lines in the editor are now real editable empty paragraphs: you can click a blank line to place the caret and type, instead of only being able to click text; the I-beam mouse cursor is shown everywhere in the editing area",
     "description": "v1.6.0 空行可编辑与光标修复 changelog_1_6_0_k"
+  },
+  "tocEmpty": {
+    "message": "This document has no headings, so there is no outline",
+    "description": "空目录提示 tocEmpty"
+  },
+  "changelog_1_6_0_l": {
+    "message": "Fix: Markdown documents without headings (and therefore without an outline) could not collapse the sidebar — such documents now show the outline header and a \"no outline\" notice, and collapsing/floating/docking from the context menu plus the left-edge launcher all work normally",
+    "description": "v1.6.0 空目录收起修复 changelog_1_6_0_l"
   }
 }

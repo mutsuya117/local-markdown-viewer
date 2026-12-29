@@ -684,13 +684,6 @@
     const doc = parser.parseFromString(html, 'text/html');
     const headings = doc.body.querySelectorAll('h1, h2, h3, h4, h5, h6');
 
-    if (headings.length === 0) {
-      return {
-        toc: '',
-        content: html
-      };
-    }
-
     // i18nラベル（エクスポートHTMLでも使えるようdata属性にも埋め込む）
     const msg = (key, fallback) => {
       try {
@@ -708,7 +701,8 @@
       dock: msg('tocDock', '停靠回侧栏'),
       pin: msg('tocPin', '固定展开悬浮目录'),
       unpin: msg('tocUnpin', '取消固定（悬停展开）'),
-      resize: msg('tocResize', '拖动调整宽度，双击恢复自动宽度')
+      resize: msg('tocResize', '拖动调整宽度，双击恢复自动宽度'),
+      empty: msg('tocEmpty', '暂无目录')
     };
 
     // 折りたたみ状態をlocalStorageから復元（グローバル記憶）
@@ -791,6 +785,10 @@
     ].join(' ');
 
     const tocTitle = escapeHtml(msg('toc', '目录'));
+    // 标题が無い文書でもサイドバーの折りたたみ・三态制御が動くよう、空のTOCシェルを返す
+    const tocBodyHtml = root.children.length
+      ? `<ul class="toc-list">${renderNodes(root.children, 0)}</ul>`
+      : `<div class="toc-empty" data-label-empty="${escapeHtml(labels.empty)}">${escapeHtml(labels.empty)}</div>`;
     const tocHtml = `<nav class="toc">`
       + `<div class="toc-header" ${navAttrs}>`
       + `<h2 class="toc-title" role="button" tabindex="0" title="${escapeHtml(labels.collapse)}">${tocTitle}</h2>`
@@ -800,7 +798,7 @@
       + `<button class="toc-action-btn toc-collapse-btn" type="button" title="${escapeHtml(labels.collapse)}" aria-label="${escapeHtml(labels.collapse)}">«</button>`
       + '</div>'
       + '</div>'
-      + `<ul class="toc-list">${renderNodes(root.children, 0)}</ul>`
+      + tocBodyHtml
       + '</nav>';
 
     // TOCとコンテンツを別々に返す
@@ -1514,6 +1512,13 @@
     .toc-sublist .toc-item {
       margin: 2px 0;
     }
+    .toc-empty {
+      margin: 4px 0 0 0;
+      padding: 6px 4px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #6e7781;
+    }
     /* 收起状态 */
     body[data-sidebar-mode="collapsed"] .sidebar {
       transform: translateX(-100%);
@@ -1821,6 +1826,9 @@
     }
     body[data-theme="dark"] .toc-title {
       color: #c9d1d9;
+    }
+    body[data-theme="dark"] .toc-empty {
+      color: #8b949e;
     }
     body[data-theme="dark"] .toc-list a {
       color: #58a6ff;
@@ -3432,6 +3440,13 @@
     .toc-sublist .toc-item {
       margin: 2px 0;
     }
+    .toc-empty {
+      margin: 4px 0 0 0;
+      padding: 6px 4px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #6e7781;
+    }
     /* 收起状态 */
     body[data-sidebar-mode="collapsed"] .sidebar {
       transform: translateX(-100%);
@@ -3829,6 +3844,9 @@
     }
     body[data-theme="dark"] .toc-title {
       color: #c9d1d9;
+    }
+    body[data-theme="dark"] .toc-empty {
+      color: #8b949e;
     }
     body[data-theme="dark"] .toc-list a {
       color: #58a6ff;
