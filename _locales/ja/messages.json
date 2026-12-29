@@ -388,7 +388,7 @@
     "description": "v1.6.0 編集機能 editorSaving"
   },
   "editorUnauthorized": {
-    "message": "保存未許可（保存を押して元ファイルを選択）",
+    "message": "保存未許可（保存を押して元ファイルを許可）",
     "description": "v1.6.0 編集機能 editorUnauthorized"
   },
   "editorSaveFailed": {
@@ -594,5 +594,9 @@
   "changelog_1_6_0_e": {
     "message": "リンク ダイアログを Windows 11 メモ帳風に刷新：タイトル「リンク」、表示テキストとアドレスの 2 入力欄（フォーカス時は下線が青、アドレス未入力時は「挿入」無効）、下部に「挿入／キャンセル」ボタン",
     "description": "v1.6.0 リンク ダイアログ changelog_1_6_0_e"
+  },
+  "changelog_1_6_0_f": {
+    "message": "修正：自動保存後に編集を終了した際にプレビューが更新されない問題を修正（保存済みなら終了時に新内容を再読み込み）。未保存の変更がある状態でページを閉じる／再読み込みすると確認を表示。未許可のヒントを調整",
+    "description": "v1.6.0 保存リロード修正 changelog_1_6_0_f"
   }
 }

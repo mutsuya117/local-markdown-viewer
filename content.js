@@ -5727,7 +5727,7 @@
       saved: editorMsg('editorSaved', '已保存'),
       dirty: editorMsg('editorDirty', '未保存'),
       saving: editorMsg('editorSaving', '保存中…'),
-      unauthorized: editorMsg('editorUnauthorized', '未授权保存（点击保存选择原文件）'),
+      unauthorized: editorMsg('editorUnauthorized', '未授权保存（点击保存授权原文件）'),
       saveFailed: editorMsg('editorSaveFailed', '保存失败'),
       mismatch: editorMsg('editorPickMismatch', '所选文件与当前文档不一致，请选择当前文件'),
       conflict: editorMsg('editorConflict', '文件已被其他程序修改，仍要覆盖保存吗？'),
@@ -5837,6 +5837,7 @@
     let queuedSave = false;
     let queuedGesture = false;
     let savePromise = null;
+    let savedOnce = false;
     let modalEl = null;
     let tabEl = null;
     let openMenus = [];
@@ -6524,6 +6525,7 @@
           pushSnapshot(lastSavedMd || originalMarkdownSource);
           lastSavedMd = md;
           dirty = false;
+          savedOnce = true;
           try {
             const after = await fileHandle.getFile();
             baselineMtime = after.lastModified || 0;
@@ -7543,6 +7545,7 @@
       }
       editing = true;
       dirty = false;
+      savedOnce = false;
       viewMode = 'rich';
       baselineMtime = 0;
       lastSavedMd = originalMarkdownSource;
@@ -7584,7 +7587,12 @@
       const md = getMarkdown();
       const changed = md !== lastSavedMd;
       if (!changed) {
+        const shouldReload = savedOnce;
         closeEditor();
+        if (shouldReload) {
+          // 编辑期间已保存过（自动保存/手动保存），底板预览还是旧的，需要重新载入新内容
+          try { location.reload(); } catch (error) { /* 無視 */ }
+        }
         return;
       }
       let ok = false;
@@ -7604,6 +7612,12 @@
       });
       if (choice === 'discard') closeEditor();
     };
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!editing || !dirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.defaultPrevented || modalEl || e.ctrlKey === false && e.metaKey === false) return;

@@ -388,7 +388,7 @@
     "description": "v1.6.0 editing feature editorSaving"
   },
   "editorUnauthorized": {
-    "message": "Not authorized (click Save and pick the file)",
+    "message": "Not authorized (click Save to authorize the file)",
     "description": "v1.6.0 editing feature editorUnauthorized"
   },
   "editorSaveFailed": {
@@ -594,5 +594,9 @@
   "changelog_1_6_0_e": {
     "message": "Restyled the link dialog after Windows 11 Notepad: Link title, display-text and address fields with a blue underline on focus, Insert disabled until an address is entered, and Insert/Cancel buttons",
     "description": "v1.6.0 link dialog changelog_1_6_0_e"
+  },
+  "changelog_1_6_0_f": {
+    "message": "Fix: leaving the editor after an autosave now reloads the preview so saved changes show up; closing or reloading with unsaved edits asks for confirmation; clarified the unauthorized-save hint",
+    "description": "v1.6.0 save reload fix changelog_1_6_0_f"
   }
 }

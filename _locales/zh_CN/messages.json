@@ -388,7 +388,7 @@
     "description": "v1.6.0 编辑功能 editorSaving"
   },
   "editorUnauthorized": {
-    "message": "未授权保存（点击保存选择原文件）",
+    "message": "未授权保存（点击保存授权原文件）",
     "description": "v1.6.0 编辑功能 editorUnauthorized"
   },
   "editorSaveFailed": {
@@ -594,5 +594,9 @@
   "changelog_1_6_0_e": {
     "message": "链接对话框按 Windows 11 记事本样式重做：标题「链接」、显示文本消息与地址双输入框（聚焦时底部蓝色下划线，地址为空时「插入」禁用）、底部「插入/取消」按钮",
     "description": "v1.6.0 链接弹窗 changelog_1_6_0_e"
+  },
+  "changelog_1_6_0_f": {
+    "message": "修复：编辑内容已自动保存后再退出编辑时预览不刷新的问题（退出时若已保存会重新载入新内容）；有未保存修改时关闭或刷新页面会弹出离开确认；未授权提示改为「点击保存授权原文件」",
+    "description": "v1.6.0 保存刷新修复 changelog_1_6_0_f"
   }
 }
