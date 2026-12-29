@@ -4237,8 +4237,10 @@
     .editor-status[data-state="saved"] { color: #0f7b0f; }
     body[data-theme="dark"] .editor-status[data-state="saved"] { color: #6ccb5f; }
     .editor-status[data-state="dirty"],
+    .editor-status[data-state="authorizing"],
     .editor-status[data-state="unauthorized"] { color: #9d5d00; }
     body[data-theme="dark"] .editor-status[data-state="dirty"],
+    body[data-theme="dark"] .editor-status[data-state="authorizing"],
     body[data-theme="dark"] .editor-status[data-state="unauthorized"] { color: #e0a44b; }
     .editor-status[data-state="error"] { color: #c42b1c; }
     body[data-theme="dark"] .editor-status[data-state="error"] { color: #ff6b5e; }
@@ -5729,6 +5731,11 @@
       saving: editorMsg('editorSaving', '保存中…'),
       unauthorized: editorMsg('editorUnauthorized', '未授权保存（点击保存授权原文件）'),
       saveFailed: editorMsg('editorSaveFailed', '保存失败'),
+      authorizing: editorMsg('editorAuthorizing', '等待授权…'),
+      authorizingHint: editorMsg('editorAuthorizingHint', '请在浏览器弹窗中点击“修改文件”'),
+      saveTimeout: editorMsg('editorSaveTimeout', '保存超时：请在浏览器弹窗中点击“修改文件”后重试'),
+      verifyFailed: editorMsg('editorVerifyFailed', '写入校验失败：文件内容未更新，请重试'),
+      permissionDenied: editorMsg('editorPermissionDenied', '未获得写入授权，请在弹窗中点击“修改文件”后重试'),
       mismatch: editorMsg('editorPickMismatch', '所选文件与当前文档不一致，请选择当前文件'),
       conflict: editorMsg('editorConflict', '文件已被其他程序修改，仍要覆盖保存吗？'),
       overwrite: editorMsg('editorOverwrite', '覆盖保存'),
@@ -6372,6 +6379,7 @@
       if (state === 'saved') statusEl.textContent = EDITOR_LABELS.saved;
       else if (state === 'dirty') statusEl.textContent = EDITOR_LABELS.dirty;
       else if (state === 'saving') statusEl.textContent = EDITOR_LABELS.saving;
+      else if (state === 'authorizing') statusEl.textContent = detail || EDITOR_LABELS.authorizing;
       else if (state === 'unauthorized') statusEl.textContent = EDITOR_LABELS.unauthorized;
       else statusEl.textContent = detail || EDITOR_LABELS.saveFailed;
     };
@@ -6395,6 +6403,42 @@
 
     // ---- ファイルハンドルの取得（初回のみピッカー、以後は権限確認） ----
     const nameMatches = (handle) => handle && typeof handle.name === 'string' && handle.name.toLowerCase() === currentFileName.toLowerCase();
+    // 改行コード・BOM・末尾改行の差を無視して文書内容を比較する
+    const normalizeDocText = (text) => String(text == null ? '' : text)
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\n+$/, '');
+    // 保存済みハンドルが「いま開いている文書」を指しているか確認する
+    const handleMatchesSource = async (handle) => {
+      try {
+        const file = await handle.getFile();
+        const text = await file.text();
+        return normalizeDocText(text) === normalizeDocText(originalMarkdownSource);
+      } catch (error) {
+        return false;
+      }
+    };
+    const withTimeout = (promise, ms, message) => new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        const err = new Error(message);
+        err.code = 'Timeout';
+        reject(err);
+      }, ms);
+      Promise.resolve(promise).then((value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      }, (error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
     const ensureHandle = async (allowPrompt) => {
       const readMtime = async (handle) => {
         try {
@@ -6427,10 +6471,14 @@
           let perm = await stored.queryPermission({ mode: 'readwrite' });
           if (perm !== 'granted' && allowPrompt) perm = await stored.requestPermission({ mode: 'readwrite' });
           if (perm === 'granted') {
-            fileHandle = stored;
-            handleGranted = true;
-            await readMtime(stored);
-            return stored;
+            // 保存済みハンドルが別ファイル／消えたファイルを指している場合は使わない
+            if (await handleMatchesSource(stored)) {
+              fileHandle = stored;
+              handleGranted = true;
+              await readMtime(stored);
+              return stored;
+            }
+            saveHandleToDb(null);
           }
         } catch (error) { /* 無視 */ }
       }
@@ -6498,6 +6546,7 @@
         }
         saving = true;
         setStatus('saving');
+        let hintTimer = null;
         try {
           let md = getMarkdown();
           if (baselineMtime) {
@@ -6519,9 +6568,46 @@
               }
             } catch (error) { /* 取得失敗は無視 */ }
           }
-          const writable = await fileHandle.createWritable();
-          await writable.write(md);
-          await writable.close();
+          // createWritable は Chrome の書き込み許可ダイアログの回答待ちで止まることがある。
+          // 少し待っても終わらない場合は「どこを押せばよいか」をステータスに明示する。
+          hintTimer = setTimeout(() => {
+            if (saving) setStatus('authorizing', EDITOR_LABELS.authorizingHint);
+          }, 1200);
+          let writable;
+          try {
+            writable = await withTimeout(
+              Promise.resolve().then(() => fileHandle.createWritable()),
+              60000,
+              EDITOR_LABELS.saveTimeout
+            );
+          } finally {
+            clearTimeout(hintTimer);
+            hintTimer = null;
+          }
+          await withTimeout(
+            Promise.resolve().then(() => writable.write(md)),
+            30000,
+            EDITOR_LABELS.saveTimeout
+          );
+          await withTimeout(
+            Promise.resolve().then(() => writable.close()),
+            30000,
+            EDITOR_LABELS.saveTimeout
+          );
+          // 書き込み後に必ず読み戻して内容を照合する（「保存済み」と表示したのに
+          // ファイルが変わっていない、という状態を絶対に作らない）
+          let verified = false;
+          try {
+            const after = await fileHandle.getFile();
+            const backText = await after.text();
+            verified = normalizeDocText(backText) === normalizeDocText(md);
+          } catch (error) {
+            verified = false;
+          }
+          if (!verified) {
+            setStatus('error', EDITOR_LABELS.verifyFailed);
+            return false;
+          }
           pushSnapshot(lastSavedMd || originalMarkdownSource);
           lastSavedMd = md;
           dirty = false;
@@ -6533,9 +6619,21 @@
           setStatus('saved');
           return true;
         } catch (error) {
-          setStatus('error', (error && error.message) || EDITOR_LABELS.saveFailed);
+          if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+          const errName = error && error.name;
+          const errCode = error && error.code;
+          if (errCode === 'Timeout') {
+            setStatus('error', error.message || EDITOR_LABELS.saveTimeout);
+          } else if (errName === 'NotAllowedError' || errName === 'SecurityError') {
+            handleGranted = false;
+            fileHandle = null;
+            setStatus('error', EDITOR_LABELS.permissionDenied);
+          } else {
+            setStatus('error', (error && error.message) || EDITOR_LABELS.saveFailed);
+          }
           return false;
         } finally {
+          if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
           saving = false;
           if (queuedSave) {
             queuedSave = false;
@@ -7570,7 +7668,7 @@
           const stored = await loadHandleFromDb();
           if (!nameMatches(stored)) return;
           const perm = await stored.queryPermission({ mode: 'readwrite' });
-          if (perm === 'granted') {
+          if (perm === 'granted' && await handleMatchesSource(stored)) {
             fileHandle = stored;
             handleGranted = true;
             try {

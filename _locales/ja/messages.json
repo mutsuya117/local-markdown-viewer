@@ -395,6 +395,26 @@
     "message": "保存に失敗しました",
     "description": "v1.6.0 編集機能 editorSaveFailed"
   },
+  "editorAuthorizing": {
+    "message": "許可待ち…",
+    "description": "v1.6.0 編集機能 editorAuthorizing"
+  },
+  "editorAuthorizingHint": {
+    "message": "ブラウザーのダイアログで「ファイルを編集」をクリックしてください",
+    "description": "v1.6.0 編集機能 editorAuthorizingHint"
+  },
+  "editorSaveTimeout": {
+    "message": "保存がタイムアウトしました：ブラウザーのダイアログで「ファイルを編集」をクリックして再試行してください",
+    "description": "v1.6.0 編集機能 editorSaveTimeout"
+  },
+  "editorVerifyFailed": {
+    "message": "書き込み検証に失敗しました：ファイルは更新されていません。再試行してください",
+    "description": "v1.6.0 編集機能 editorVerifyFailed"
+  },
+  "editorPermissionDenied": {
+    "message": "書き込みが許可されませんでした。ダイアログで「ファイルを編集」をクリックして再試行してください",
+    "description": "v1.6.0 編集機能 editorPermissionDenied"
+  },
   "editorPickMismatch": {
     "message": "選択したファイルが現在のドキュメントと一致しません",
     "description": "v1.6.0 編集機能 editorPickMismatch"
@@ -598,5 +618,9 @@
   "changelog_1_6_0_f": {
     "message": "修正：自動保存後に編集を終了した際にプレビューが更新されない問題を修正（保存済みなら終了時に新内容を再読み込み）。未保存の変更がある状態でページを閉じる／再読み込みすると確認を表示。未許可のヒントを調整",
     "description": "v1.6.0 保存リロード修正 changelog_1_6_0_f"
+  },
+  "changelog_1_6_0_g": {
+    "message": "保存の信頼性を修正：書き込み後に読み戻して内容を照合し、更新を確認できた場合のみ「保存済み」と表示。ブラウザーの許可ダイアログ待ちのときは「ファイルを編集」をクリックするよう案内し、タイムアウト時は再試行可能なエラーを表示。保存済みハンドルが現在の文書と一致しない場合は破棄して元ファイルの再選択を促す",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
   }
 }

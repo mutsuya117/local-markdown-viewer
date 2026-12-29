@@ -395,6 +395,26 @@
     "message": "保存失败",
     "description": "v1.6.0 编辑功能 editorSaveFailed"
   },
+  "editorAuthorizing": {
+    "message": "等待授权…",
+    "description": "v1.6.0 编辑功能 editorAuthorizing"
+  },
+  "editorAuthorizingHint": {
+    "message": "请在浏览器弹窗中点击“修改文件”",
+    "description": "v1.6.0 编辑功能 editorAuthorizingHint"
+  },
+  "editorSaveTimeout": {
+    "message": "保存超时：请在浏览器弹窗中点击“修改文件”后重试",
+    "description": "v1.6.0 编辑功能 editorSaveTimeout"
+  },
+  "editorVerifyFailed": {
+    "message": "写入校验失败：文件内容未更新，请重试",
+    "description": "v1.6.0 编辑功能 editorVerifyFailed"
+  },
+  "editorPermissionDenied": {
+    "message": "未获得写入授权，请在弹窗中点击“修改文件”后重试",
+    "description": "v1.6.0 编辑功能 editorPermissionDenied"
+  },
   "editorPickMismatch": {
     "message": "所选文件与当前文档不一致，请选择当前文件",
     "description": "v1.6.0 编辑功能 editorPickMismatch"
@@ -598,5 +618,9 @@
   "changelog_1_6_0_f": {
     "message": "修复：编辑内容已自动保存后再退出编辑时预览不刷新的问题（退出时若已保存会重新载入新内容）；有未保存修改时关闭或刷新页面会弹出离开确认；未授权提示改为「点击保存授权原文件」",
     "description": "v1.6.0 保存刷新修复 changelog_1_6_0_f"
+  },
+  "changelog_1_6_0_g": {
+    "message": "修复保存可靠性：写入后读回校验，只有确认文件内容已更新才显示「已保存」；保存卡在浏览器授权弹窗时提示「请在浏览器弹窗中点击“修改文件”」，超时给出明确报错可重试；已存句柄与当前文档内容不一致时自动弃用并要求重新选择原文件",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
   }
 }
