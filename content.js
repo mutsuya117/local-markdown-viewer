@@ -6269,7 +6269,54 @@
       if (containsBlockChild(el)) return serializeMixed(el.childNodes);
       return serializeInlineNodes(el.childNodes).replace(/^\s+|\s+$/g, '');
     };
-    const serializeWrapper = (el) => serializeMixed(el.childNodes).replace(/\s+$/g, '').replace(/\n+$/g, '');
+    const isBlankEditableBlock = (node) => {
+      if (!node || node.nodeType !== 1) return false;
+      if (node.tagName !== 'P' && node.tagName !== 'DIV') return false;
+      if (node.querySelector && node.querySelector('img,table,pre,blockquote,ul,ol,hr')) return false;
+      const text = (node.textContent || '').replace(/[\u200b\u00a0]/g, '');
+      return !text.trim();
+    };
+    const serializeWrapper = (el) => {
+      const units = [];
+      let inlineBuf = '';
+      const flushInline = () => {
+        const text = inlineBuf.replace(/^\s+|\s+$/g, '');
+        if (text) units.push({ type: 'text', md: text });
+        inlineBuf = '';
+      };
+      Array.prototype.forEach.call(el.childNodes, (node) => {
+        if (node.nodeType === 1 && BLOCK_TAGS.indexOf(node.tagName) !== -1) {
+          flushInline();
+          // 空の段落（Enter で作った空行）は編集上の意味を持つので保持する
+          if (isBlankEditableBlock(node)) {
+            units.push({ type: 'empty' });
+            return;
+          }
+          const md = serializeBlockNode(node);
+          if (md) units.push({ type: 'text', md });
+          return;
+        }
+        inlineBuf += serializeInlineNode(node);
+      });
+      flushInline();
+      let out = '';
+      let hasContent = false;
+      let pendingEmpty = 0;
+      units.forEach((unit) => {
+        if (unit.type === 'empty') {
+          pendingEmpty++;
+          return;
+        }
+        if (!hasContent) out += '\n'.repeat(pendingEmpty);
+        else out += '\n\n' + '\n'.repeat(pendingEmpty);
+        out += unit.md;
+        hasContent = true;
+        pendingEmpty = 0;
+      });
+      if (hasContent) out += '\n'.repeat(pendingEmpty);
+      else if (pendingEmpty > 0) out += '\n'.repeat(pendingEmpty - 1);
+      return out;
+    };
     const serializeRich = () => {
       if (!richEl) return lastSavedMd || '';
       const parts = [richEl.dataset.front || '', richEl.dataset.lead || ''];
@@ -6408,6 +6455,10 @@
       .replace(/^\uFEFF/, '')
       .replace(/\r\n?/g, '\n')
       .replace(/\n+$/, '');
+    // 書き込み検証用：末尾の改行も含めて厳密に比較する（空行の保存も検証する）
+    const normalizeDocTextExact = (text) => String(text == null ? '' : text)
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n?/g, '\n');
     // 保存済みハンドルが「いま開いている文書」を指しているか確認する
     const handleMatchesSource = async (handle) => {
       try {
@@ -6621,7 +6672,7 @@
           try {
             const after = await fileHandle.getFile();
             const backText = await after.text();
-            verified = normalizeDocText(backText) === normalizeDocText(md);
+            verified = normalizeDocTextExact(backText) === normalizeDocTextExact(md);
           } catch (error) {
             verified = false;
           }

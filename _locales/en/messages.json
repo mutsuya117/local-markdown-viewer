@@ -626,5 +626,9 @@
   "changelog_1_6_0_h": {
     "message": "Reopening a file asks for write permission again: the editor now shows “Not authorized” until you click Save and confirm “Edit file” in the browser prompt, after which autosave resumes; while waiting, the status bar tells you which button to press",
     "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_h"
+  },
+  "changelog_1_6_0_i": {
+    "message": "Fix lost blank lines: empty lines created with Enter (between paragraphs or at the end) are now written to the markdown file and verified on read-back instead of being trimmed; pressing Enter without typing text now saves blank lines too",
+    "description": "v1.6.0 空行保存修复 changelog_1_6_0_i"
   }
 }
