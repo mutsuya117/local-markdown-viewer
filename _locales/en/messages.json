@@ -566,5 +566,33 @@
   "changelog_1_0_0_a": {
     "message": "Initial release (GitHub-style rendering, syntax highlighting, Mermaid diagrams, KaTeX math, automatic table of contents, dark mode, printing, HTML export)",
     "description": "v1.0.0 change 1"
+  },
+  "editorLinkTitle": {
+    "message": "Link",
+    "description": "v1.6.0 link dialog editorLinkTitle"
+  },
+  "editorLinkTextLabel": {
+    "message": "Display text",
+    "description": "v1.6.0 link dialog editorLinkTextLabel"
+  },
+  "editorLinkTextPlaceholder": {
+    "message": "Link text (optional)",
+    "description": "v1.6.0 link dialog editorLinkTextPlaceholder"
+  },
+  "editorLinkAddressLabel": {
+    "message": "Address",
+    "description": "v1.6.0 link dialog editorLinkAddressLabel"
+  },
+  "editorLinkAddressPlaceholder": {
+    "message": "Link to an existing web page",
+    "description": "v1.6.0 link dialog editorLinkAddressPlaceholder"
+  },
+  "editorLinkInsert": {
+    "message": "Insert",
+    "description": "v1.6.0 link dialog editorLinkInsert"
+  },
+  "changelog_1_6_0_e": {
+    "message": "Restyled the link dialog after Windows 11 Notepad: Link title, display-text and address fields with a blue underline on focus, Insert disabled until an address is entered, and Insert/Cancel buttons",
+    "description": "v1.6.0 link dialog changelog_1_6_0_e"
   }
 }

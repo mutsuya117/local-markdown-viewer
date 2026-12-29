@@ -566,5 +566,33 @@
   "changelog_1_0_0_a": {
     "message": "初回リリース（GitHubスタイル表示、シンタックスハイライト、Mermaidダイアグラム、KaTeX数式、自動目次、ダークモード、印刷、HTMLエクスポート）",
     "description": "v1.0.0の変更点1"
+  },
+  "editorLinkTitle": {
+    "message": "リンク",
+    "description": "v1.6.0 リンク ダイアログ editorLinkTitle"
+  },
+  "editorLinkTextLabel": {
+    "message": "表示テキスト",
+    "description": "v1.6.0 リンク ダイアログ editorLinkTextLabel"
+  },
+  "editorLinkTextPlaceholder": {
+    "message": "リンク テキスト (省略可)",
+    "description": "v1.6.0 リンク ダイアログ editorLinkTextPlaceholder"
+  },
+  "editorLinkAddressLabel": {
+    "message": "アドレス",
+    "description": "v1.6.0 リンク ダイアログ editorLinkAddressLabel"
+  },
+  "editorLinkAddressPlaceholder": {
+    "message": "既存の Web ページにリンク",
+    "description": "v1.6.0 リンク ダイアログ editorLinkAddressPlaceholder"
+  },
+  "editorLinkInsert": {
+    "message": "挿入",
+    "description": "v1.6.0 リンク ダイアログ editorLinkInsert"
+  },
+  "changelog_1_6_0_e": {
+    "message": "リンク ダイアログを Windows 11 メモ帳風に刷新：タイトル「リンク」、表示テキストとアドレスの 2 入力欄（フォーカス時は下線が青、アドレス未入力時は「挿入」無効）、下部に「挿入／キャンセル」ボタン",
+    "description": "v1.6.0 リンク ダイアログ changelog_1_6_0_e"
   }
 }

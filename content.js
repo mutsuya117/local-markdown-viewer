@@ -4637,6 +4637,152 @@
       justify-content: flex-end;
       gap: 8px;
     }
+    /* --- 链接对话框（Windows 11 记事本样式） --- */
+    .editor-modal.np-link-modal {
+      width: 468px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+    .np-link-body {
+      padding: 26px 30px 24px;
+    }
+    .np-link-title {
+      margin: 0 0 20px;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .np-field {
+      display: block;
+      margin: 0 0 18px;
+    }
+    .np-field:last-child {
+      margin-bottom: 0;
+    }
+    .np-field-label {
+      display: block;
+      margin: 0 0 7px;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+    .np-field-input {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 42px;
+      margin: 0;
+      padding: 0 13px;
+      border: 1px solid #d2d2d2;
+      border-bottom-color: #8f8f8f;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #1b1b1b;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+    .np-field-input::placeholder {
+      color: #8a8a8a;
+      opacity: 1;
+    }
+    .np-field-input:hover {
+      background-color: #fbfbfb;
+    }
+    .np-field-input:focus {
+      border-color: #1b1b1b;
+      border-bottom-color: #0067c0;
+      box-shadow: inset 0 -1px 0 #0067c0;
+    }
+    .np-link-actions {
+      display: flex;
+      gap: 12px;
+      padding: 18px 24px;
+      border-top: 1px solid #e4e4e4;
+      background-color: #f3f3f3;
+    }
+    .np-link-btn {
+      flex: 1 1 0;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #c9c9c9;
+      border-radius: 4px;
+      background-color: #ffffff;
+      color: #1b1b1b;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .np-link-btn:hover {
+      background-color: #f8f8f8;
+    }
+    .np-link-btn.primary {
+      border-color: #0067c0;
+      background-color: #0067c0;
+      color: #ffffff;
+    }
+    .np-link-btn.primary:hover {
+      border-color: #1975c5;
+      background-color: #1975c5;
+    }
+    .np-link-btn.primary:disabled,
+    .np-link-btn.primary:disabled:hover {
+      border-color: #c6c6c6;
+      background-color: #c6c6c6;
+      color: #ffffff;
+      cursor: default;
+    }
+    body[data-theme="dark"] .editor-modal.np-link-modal {
+      background-color: #2b2b2b;
+      color: #f2f2f2;
+    }
+    body[data-theme="dark"] .np-field-input {
+      border-color: #4a4a4a;
+      border-bottom-color: #7a7a7a;
+      background-color: #1f1f1f;
+      color: #f2f2f2;
+    }
+    body[data-theme="dark"] .np-field-input::placeholder {
+      color: #9a9a9a;
+    }
+    body[data-theme="dark"] .np-field-input:hover {
+      background-color: #242424;
+    }
+    body[data-theme="dark"] .np-field-input:focus {
+      border-color: #f2f2f2;
+      border-bottom-color: #6ea8ff;
+      box-shadow: inset 0 -1px 0 #6ea8ff;
+    }
+    body[data-theme="dark"] .np-link-actions {
+      border-top-color: #3a3a3a;
+      background-color: #252525;
+    }
+    body[data-theme="dark"] .np-link-btn {
+      border-color: rgba(255, 255, 255, 0.16);
+      background-color: #2d2d2d;
+      color: #f2f2f2;
+    }
+    body[data-theme="dark"] .np-link-btn:hover {
+      background-color: #383838;
+    }
+    body[data-theme="dark"] .np-link-btn.primary {
+      border-color: #2b7cd3;
+      background-color: #2b7cd3;
+      color: #ffffff;
+    }
+    body[data-theme="dark"] .np-link-btn.primary:hover {
+      border-color: #3d8ee0;
+      background-color: #3d8ee0;
+    }
+    body[data-theme="dark"] .np-link-btn.primary:disabled,
+    body[data-theme="dark"] .np-link-btn.primary:disabled:hover {
+      border-color: #4a4a4a;
+      background-color: #4a4a4a;
+      color: #8a8a8a;
+    }
   </style>
 </head>
 <body data-theme="${savedTheme}">
@@ -5592,6 +5738,12 @@
       ok: editorMsg('editorOk', '确定'),
       cancel: editorMsg('editorCancel', '取消'),
       linkPrompt: editorMsg('editorLinkPrompt', '链接地址'),
+      linkTitle: editorMsg('editorLinkTitle', '链接'),
+      linkTextLabel: editorMsg('editorLinkTextLabel', '显示文本消息'),
+      linkTextPlaceholder: editorMsg('editorLinkTextPlaceholder', '链接文本(可选)'),
+      linkAddressLabel: editorMsg('editorLinkAddressLabel', '地址'),
+      linkAddressPlaceholder: editorMsg('editorLinkAddressPlaceholder', '链接到现有网页'),
+      linkInsert: editorMsg('editorLinkInsert', '插入'),
       tableHeader: editorMsg('editorTableHeader', '表头'),
       tableCell: editorMsg('editorTableCell', '内容'),
       fileMenu: editorMsg('editorMenuFile', '文件'),
@@ -5765,6 +5917,113 @@
           const primary = dialog.querySelector('.editor-btn.primary') || dialog.querySelector('.editor-btn');
           if (primary) primary.focus();
         }
+      }, 0);
+    });
+
+    // ---- 链接对话框（Windows 11 记事本样式：显示文本消息 / 地址） ----
+    const showLinkDialog = (options) => new Promise((resolve) => {
+      const opts = options || {};
+      if (modalEl) {
+        modalEl.remove();
+        modalEl = null;
+      }
+      const backdrop = document.createElement('div');
+      backdrop.className = 'editor-modal-backdrop';
+      const dialog = document.createElement('div');
+      dialog.className = 'editor-modal np-link-modal';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-label', EDITOR_LABELS.linkTitle);
+
+      const body = document.createElement('div');
+      body.className = 'np-link-body';
+      const title = document.createElement('h2');
+      title.className = 'np-link-title';
+      title.textContent = EDITOR_LABELS.linkTitle;
+      body.appendChild(title);
+
+      const makeField = (labelText, placeholder, value) => {
+        const field = document.createElement('label');
+        field.className = 'np-field';
+        const label = document.createElement('span');
+        label.className = 'np-field-label';
+        label.textContent = labelText;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'np-field-input';
+        input.placeholder = placeholder;
+        input.value = value || '';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        field.appendChild(label);
+        field.appendChild(input);
+        return { field: field, input: input };
+      };
+      const textField = makeField(EDITOR_LABELS.linkTextLabel, EDITOR_LABELS.linkTextPlaceholder, opts.text);
+      const urlField = makeField(EDITOR_LABELS.linkAddressLabel, EDITOR_LABELS.linkAddressPlaceholder, opts.url);
+      body.appendChild(textField.field);
+      body.appendChild(urlField.field);
+
+      const actions = document.createElement('div');
+      actions.className = 'np-link-actions';
+      const insertBtn = document.createElement('button');
+      insertBtn.type = 'button';
+      insertBtn.className = 'np-link-btn primary';
+      insertBtn.textContent = EDITOR_LABELS.linkInsert;
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'np-link-btn';
+      cancelBtn.textContent = EDITOR_LABELS.cancel;
+      actions.appendChild(insertBtn);
+      actions.appendChild(cancelBtn);
+
+      let closed = false;
+      const finish = (value) => {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKey, true);
+        backdrop.remove();
+        if (modalEl === backdrop) modalEl = null;
+        resolve(value);
+      };
+      const syncInsert = () => {
+        insertBtn.disabled = urlField.input.value.trim() === '';
+      };
+      const submit = () => {
+        const url = urlField.input.value.trim();
+        if (!url) {
+          urlField.input.focus();
+          return;
+        }
+        finish({ text: textField.input.value.trim(), url: url });
+      };
+      urlField.input.addEventListener('input', syncInsert);
+      insertBtn.addEventListener('click', submit);
+      cancelBtn.addEventListener('click', () => finish(null));
+      backdrop.addEventListener('mousedown', (e) => {
+        if (e.target === backdrop) finish(null);
+      });
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          e.preventDefault();
+          finish(null);
+        } else if (e.key === 'Enter') {
+          e.stopPropagation();
+          e.preventDefault();
+          submit();
+        }
+      };
+      document.addEventListener('keydown', onKey, true);
+      syncInsert();
+      dialog.appendChild(body);
+      dialog.appendChild(actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      modalEl = backdrop;
+      setTimeout(() => {
+        textField.input.focus();
+        textField.input.select();
       }, 0);
     });
 
@@ -6398,34 +6657,29 @@
         if (n.tagName === 'A') { anchor = n; break; }
         n = n.parentElement;
       }
-      const buttons = [
-        { value: 'ok', label: EDITOR_LABELS.ok, primary: true },
-        { value: null, label: EDITOR_LABELS.cancel }
-      ];
       if (anchor) {
-        const next = await showModal({ message: EDITOR_LABELS.linkPrompt, input: true, inputValue: anchor.getAttribute('href') || '', buttons: buttons, cancelValue: null });
-        if (next === null || next === undefined) { richEl.focus(); return; }
-        if (next === '') {
-          const parent = anchor.parentNode;
-          while (anchor.firstChild) parent.insertBefore(anchor.firstChild, anchor);
-          parent.removeChild(anchor);
-        } else {
-          anchor.setAttribute('href', normalizeUrl(next));
-        }
+        const currentHref = anchor.getAttribute('href') || '';
+        const currentText = anchor.textContent || '';
+        const result = await showLinkDialog({ text: currentText, url: currentHref });
         richEl.focus();
+        if (!result) return;
+        const href = normalizeUrl(result.url);
+        if (!href) return;
+        anchor.setAttribute('href', href);
+        anchor.textContent = result.text || href;
         afterCommand();
         return;
       }
       const savedRange = range.cloneRange();
       const selectedText = savedRange.toString();
-      const url = await showModal({ message: EDITOR_LABELS.linkPrompt, input: true, inputValue: '', buttons: buttons, cancelValue: null });
+      const result = await showLinkDialog({ text: selectedText, url: '' });
       richEl.focus();
-      if (!url) return;
-      const href = normalizeUrl(url);
+      if (!result) return;
+      const href = normalizeUrl(result.url);
       if (!href) return;
       const a = document.createElement('a');
       a.setAttribute('href', href);
-      a.textContent = selectedText || href;
+      a.textContent = result.text || selectedText || href;
       try {
         savedRange.deleteContents();
         savedRange.insertNode(a);

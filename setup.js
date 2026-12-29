@@ -14,7 +14,7 @@ const CHANGELOG = [
   {
     version: '1.6.0',
     date: '2026-12-29',
-    items: ['changelog_1_6_0_a', 'changelog_1_6_0_b', 'changelog_1_6_0_c', 'changelog_1_6_0_d']
+    items: ['changelog_1_6_0_a', 'changelog_1_6_0_b', 'changelog_1_6_0_c', 'changelog_1_6_0_d', 'changelog_1_6_0_e']
   },
   {
     version: '1.5.0',

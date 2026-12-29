@@ -566,5 +566,33 @@
   "changelog_1_0_0_a": {
     "message": "首次发布（GitHub风格显示、语法高亮、Mermaid图表、KaTeX公式、自动目录、深色模式、打印、HTML导出）",
     "description": "v1.0.0更改1"
+  },
+  "editorLinkTitle": {
+    "message": "链接",
+    "description": "v1.6.0 链接弹窗 editorLinkTitle"
+  },
+  "editorLinkTextLabel": {
+    "message": "显示文本消息",
+    "description": "v1.6.0 链接弹窗 editorLinkTextLabel"
+  },
+  "editorLinkTextPlaceholder": {
+    "message": "链接文本(可选)",
+    "description": "v1.6.0 链接弹窗 editorLinkTextPlaceholder"
+  },
+  "editorLinkAddressLabel": {
+    "message": "地址",
+    "description": "v1.6.0 链接弹窗 editorLinkAddressLabel"
+  },
+  "editorLinkAddressPlaceholder": {
+    "message": "链接到现有网页",
+    "description": "v1.6.0 链接弹窗 editorLinkAddressPlaceholder"
+  },
+  "editorLinkInsert": {
+    "message": "插入",
+    "description": "v1.6.0 链接弹窗 editorLinkInsert"
+  },
+  "changelog_1_6_0_e": {
+    "message": "链接对话框按 Windows 11 记事本样式重做：标题「链接」、显示文本消息与地址双输入框（聚焦时底部蓝色下划线，地址为空时「插入」禁用）、底部「插入/取消」按钮",
+    "description": "v1.6.0 链接弹窗 changelog_1_6_0_e"
   }
 }
