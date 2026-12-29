@@ -368,6 +368,14 @@
     }
   };
 
+  // 空行を 1 行分の高さで表示する（Notepad 風の空白行表示）
+  renderer.space = function(token) {
+    const raw = token && typeof token === 'object' ? token.raw : token;
+    const newlines = (String(raw || '').match(/\n/g) || []).length;
+    const blanks = Math.min(Math.max(newlines - 1, 1), 200);
+    return '<div class="md-blank-line"></div>\n'.repeat(blanks);
+  };
+
   // marked v12ではhooksを使う
   marked.use({
     renderer: renderer,
@@ -378,48 +386,94 @@
     sanitize: false // 生のHTMLを通す（DOMPurifyでサニタイズ）
   });
 
-  // highlight.jsを適用するhooks
+  // highlight.jsを適用する postprocess（通常パースとトークン走査の両方で使う）
+  const applyPostprocessHooks = (html) => {
+    // DOMParserを使用してHTMLを安全にパース（CSP警告を回避）
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+
+    // コードブロックを検索してハイライトを適用
+    doc.body.querySelectorAll('pre code').forEach((block) => {
+      // 言語クラスを取得
+      const langMatch = block.className.match(/language-(\w+)/);
+      if (langMatch) {
+        const lang = langMatch[1];
+        if (hljs.getLanguage(lang)) {
+          try {
+            const result = hljs.highlight(block.textContent, { language: lang });
+            block.innerHTML = result.value;
+            block.classList.add('hljs');
+          } catch (err) {
+            // エラー時はそのまま
+          }
+        }
+      } else {
+        // 言語指定なしの場合は自動検出
+        try {
+          const result = hljs.highlightAuto(block.textContent);
+          block.innerHTML = result.value;
+          block.classList.add('hljs');
+        } catch (err) {
+          // エラー時はそのまま
+        }
+      }
+    });
+
+    return doc.body.innerHTML;
+  };
+
   marked.use({
     hooks: {
       postprocess(html) {
-        // DOMParserを使用してHTMLを安全にパース（CSP警告を回避）
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-
-        // コードブロックを検索してハイライトを適用
-        doc.body.querySelectorAll('pre code').forEach((block) => {
-          // 言語クラスを取得
-          const langMatch = block.className.match(/language-(\w+)/);
-          if (langMatch) {
-            const lang = langMatch[1];
-            if (hljs.getLanguage(lang)) {
-              try {
-                const result = hljs.highlight(block.textContent, { language: lang });
-                block.innerHTML = result.value;
-                block.classList.add('hljs');
-              } catch (err) {
-                // エラー時はそのまま
-              }
-            }
-          } else {
-            // 言語指定なしの場合は自動検出
-            try {
-              const result = hljs.highlightAuto(block.textContent);
-              block.innerHTML = result.value;
-              block.classList.add('hljs');
-            } catch (err) {
-              // エラー時はそのまま
-            }
-          }
-        });
-
-        return doc.body.innerHTML;
+        return applyPostprocessHooks(html);
       }
     }
   });
 
+  // 空行をプレビューにも表示する（Notepad 風）
+  // トップレベルのトークン間にある空行数を数え、1 空行 = 1 つの .md-blank-line に置換する
+  const renderMarkdownWithBlankLines = (source) => {
+    const tokens = marked.lexer(source);
+    const countNewlines = (text) => ((text || '').match(/\n/g) || []).length;
+    const trailingNewlines = (text) => {
+      const m = /\n+$/.exec(text || '');
+      return m ? m[0].length : 0;
+    };
+    const out = [];
+    let pendingNewlines = 0;
+    let hasContent = false;
+    const pushBlankLines = (count) => {
+      const capped = Math.min(Math.max(count, 0), 200);
+      for (let i = 0; i < capped; i++) {
+        out.push({ type: 'space', raw: '\n\n' });
+      }
+    };
+    tokens.forEach((tok) => {
+      if (tok.type === 'space') {
+        pendingNewlines += countNewlines(tok.raw);
+        return;
+      }
+      if (!hasContent) {
+        pushBlankLines(pendingNewlines);
+        hasContent = true;
+      } else {
+        pushBlankLines(pendingNewlines - 1);
+      }
+      pendingNewlines = 0;
+      out.push(tok);
+      pendingNewlines = trailingNewlines(tok.raw);
+    });
+    pushBlankLines(hasContent ? pendingNewlines - 1 : pendingNewlines);
+    return applyPostprocessHooks(marked.parser(out));
+  };
+
   // Markdownをパース
-  let rawHtml = marked.parse(markdownText);
+  let rawHtml;
+  try {
+    rawHtml = renderMarkdownWithBlankLines(markdownText);
+  } catch (error) {
+    rawHtml = marked.parse(markdownText);
+  }
 
   // フロントマターのテーブルを本文の先頭に差し込む（この後DOMPurifyでサニタイズされる）
   if (frontmatterHtml) {
@@ -1064,6 +1118,19 @@
     }
     .markdown-body p + p {
       margin-top: 16px;
+    }
+    /* ソースの空行を 1 行分の高さで表示する（Notepad 風） */
+    .markdown-body .md-blank-line {
+      height: 1.5em;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .markdown-body > *:has(+ .md-blank-line) {
+      margin-bottom: 0;
+    }
+    .markdown-body > .md-blank-line + * {
+      margin-top: 0;
     }
     .markdown-body blockquote {
       margin: 0;
@@ -2968,6 +3035,19 @@
     .markdown-body p + p {
       margin-top: 16px;
     }
+    /* ソースの空行を 1 行分の高さで表示する（Notepad 風） */
+    .markdown-body .md-blank-line {
+      height: 1.5em;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .markdown-body > *:has(+ .md-blank-line) {
+      margin-bottom: 0;
+    }
+    .markdown-body > .md-blank-line + * {
+      margin-top: 0;
+    }
     .markdown-body blockquote {
       margin: 0;
       padding: 0 1em;
@@ -4462,9 +4542,13 @@
       display: none !important;
     }
     .editor-rich .wys-block {
-      margin: 0 0 8px;
+      margin: 0 0 var(--editor-gap, 8px);
       padding: 0;
       border-radius: 0;
+    }
+    .editor-rich > .wys-blank-lead {
+      height: calc(var(--lead-blanks, 0) * 1.65em);
+      pointer-events: none;
     }
     .editor-rich .wys-block:focus {
       outline: none;
@@ -6383,11 +6467,22 @@
       } catch (error) {
         tokens = [];
       }
+      const applyBlankGap = (block) => {
+        if (!block || !block.style) return;
+        const newlines = ((block.dataset.trail || '').match(/\n/g) || []).length;
+        const blanks = newlines >= 2 ? Math.min(newlines - 1, 200) : 0;
+        if (blanks > 0) block.style.setProperty('--editor-gap', 'calc(' + blanks + ' * 1.65em)');
+        else block.style.removeProperty('--editor-gap');
+      };
       tokens.forEach((tok) => {
         if (tok.type === 'space') {
           const last = richEl.lastElementChild;
-          if (last) last.dataset.trail = (last.dataset.trail || '') + tok.raw;
-          else richEl.dataset.lead = (richEl.dataset.lead || '') + tok.raw;
+          if (last) {
+            last.dataset.trail = (last.dataset.trail || '') + tok.raw;
+            applyBlankGap(last);
+          } else {
+            richEl.dataset.lead = (richEl.dataset.lead || '') + tok.raw;
+          }
           return;
         }
         let html = '';
@@ -6404,10 +6499,11 @@
         const trail = trailMatch ? trailMatch[0] : '';
         wrap.dataset.md = raw.slice(0, raw.length - trail.length);
         wrap.dataset.trail = trail;
+        applyBlankGap(wrap);
         wrap.dataset.snapHtml = wrap.innerHTML;
         richEl.appendChild(wrap);
       });
-      if (!richEl.children.length) {
+      if (!richEl.querySelector('.wys-block')) {
         const empty = document.createElement('div');
         empty.className = 'wys-block';
         empty.innerHTML = '<p><br></p>';
@@ -6415,6 +6511,13 @@
         empty.dataset.trail = '';
         empty.dataset.snapHtml = empty.innerHTML;
         richEl.appendChild(empty);
+      }
+      const leadNewlines = ((richEl.dataset.lead || '').match(/\n/g) || []).length;
+      if (leadNewlines > 0) {
+        const leadSpacer = document.createElement('div');
+        leadSpacer.className = 'wys-blank-lead';
+        leadSpacer.style.setProperty('--lead-blanks', String(Math.min(leadNewlines, 200)));
+        richEl.insertBefore(leadSpacer, richEl.firstChild);
       }
     };
 

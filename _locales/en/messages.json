@@ -630,5 +630,9 @@
   "changelog_1_6_0_i": {
     "message": "Fix lost blank lines: empty lines created with Enter (between paragraphs or at the end) are now written to the markdown file and verified on read-back instead of being trimmed; pressing Enter without typing text now saves blank lines too",
     "description": "v1.6.0 空行保存修复 changelog_1_6_0_i"
+  },
+  "changelog_1_6_0_j": {
+    "message": "Blank lines in the source file are now shown in the preview and editor: each empty line typed between paragraphs is rendered as a full blank line (and stays visible after reopening the editor), without changing the saved file content",
+    "description": "v1.6.0 空行显示修复 changelog_1_6_0_j"
   }
 }
