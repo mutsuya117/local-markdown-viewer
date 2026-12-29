@@ -634,5 +634,9 @@
   "changelog_1_6_0_j": {
     "message": "Blank lines in the source file are now shown in the preview and editor: each empty line typed between paragraphs is rendered as a full blank line (and stays visible after reopening the editor), without changing the saved file content",
     "description": "v1.6.0 空行显示修复 changelog_1_6_0_j"
+  },
+  "changelog_1_6_0_k": {
+    "message": "Blank lines in the editor are now real editable empty paragraphs: you can click a blank line to place the caret and type, instead of only being able to click text; the I-beam mouse cursor is shown everywhere in the editing area",
+    "description": "v1.6.0 空行可编辑与光标修复 changelog_1_6_0_k"
   }
 }

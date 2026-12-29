@@ -4532,6 +4532,7 @@
       background-color: transparent;
       color: var(--np-fg);
       caret-color: var(--np-fg);
+      cursor: text;
       word-wrap: break-word;
       font-family: inherit;
       font-size: 15px;
@@ -4542,13 +4543,20 @@
       display: none !important;
     }
     .editor-rich .wys-block {
-      margin: 0 0 var(--editor-gap, 8px);
+      margin: 0 0 8px;
       padding: 0;
       border-radius: 0;
     }
-    .editor-rich > .wys-blank-lead {
-      height: calc(var(--lead-blanks, 0) * 1.65em);
-      pointer-events: none;
+    /* 空行块：真实可编辑元素，点击即可放置光标 */
+    .editor-rich .wys-block.wys-tight {
+      margin-bottom: 0;
+    }
+    .editor-rich .wys-block.wys-blank {
+      margin: 0;
+      min-height: 1.65em;
+    }
+    .editor-rich .wys-block.wys-blank > p {
+      margin: 0;
     }
     .editor-rich .wys-block:focus {
       outline: none;
@@ -6419,10 +6427,21 @@
       if (!richEl) return;
       Array.prototype.forEach.call(richEl.children, (block) => {
         if (!block.classList || !block.classList.contains('wys-block')) return;
+        if (block.classList.contains('wys-blank')) {
+          const hasText = (block.textContent || '').replace(/[\u200b\u00a0]/g, '').trim().length > 0
+            || block.querySelector('img,table,pre,blockquote,ul,ol,hr');
+          if (hasText) block.classList.remove('wys-blank');
+        }
         if (block.innerHTML !== block.dataset.snapHtml) {
           block.dataset.dirty = '1';
           block.dataset.md = serializeWrapper(block);
         }
+      });
+      // 空行块之前的块不再保留段间距
+      Array.prototype.forEach.call(richEl.children, (block) => {
+        if (!block.classList || !block.classList.contains('wys-block')) return;
+        const next = block.nextElementSibling;
+        block.classList.toggle('wys-tight', !!(next && next.classList && next.classList.contains('wys-blank')));
       });
     };
     const getMarkdown = () => {
@@ -6467,21 +6486,41 @@
       } catch (error) {
         tokens = [];
       }
-      const applyBlankGap = (block) => {
-        if (!block || !block.style) return;
-        const newlines = ((block.dataset.trail || '').match(/\n/g) || []).length;
-        const blanks = newlines >= 2 ? Math.min(newlines - 1, 200) : 0;
-        if (blanks > 0) block.style.setProperty('--editor-gap', 'calc(' + blanks + ' * 1.65em)');
-        else block.style.removeProperty('--editor-gap');
+      const newlineCount = (text) => ((text || '').match(/\n/g) || []).length;
+      const makeBlankBlock = () => {
+        const blank = document.createElement('div');
+        blank.className = 'wys-block wys-blank';
+        blank.innerHTML = '<p><br></p>';
+        blank.dataset.md = '';
+        blank.dataset.trail = '\n';
+        blank.dataset.snapHtml = blank.innerHTML;
+        return blank;
       };
+      const appendBlankLines = (count) => {
+        const total = Math.min(Math.max(count, 0), 200);
+        for (let i = 0; i < total; i++) {
+          const prev = richEl.lastElementChild;
+          if (prev && prev.classList && prev.classList.contains('wys-block')) {
+            prev.classList.add('wys-tight');
+          }
+          richEl.appendChild(makeBlankBlock());
+        }
+      };
+      let hasBlock = false;
       tokens.forEach((tok) => {
         if (tok.type === 'space') {
+          // 空行を実際の空ブロックとして挿入する（クリックでカーソルを置けるように）
+          const n = newlineCount(tok.raw || '');
           const last = richEl.lastElementChild;
-          if (last) {
-            last.dataset.trail = (last.dataset.trail || '') + tok.raw;
-            applyBlankGap(last);
+          if (!hasBlock || !last) {
+            appendBlankLines(n);
+          } else if (last.dataset && last.dataset.trail) {
+            // 直前のブロックが既に行末改行を持っている → 残りはすべて空行
+            appendBlankLines(n);
           } else {
-            richEl.dataset.lead = (richEl.dataset.lead || '') + tok.raw;
+            // 直前のブロックは行末改行を持たない → 1 つを行末改行に使い、残りが空行
+            last.dataset.trail = '\n';
+            appendBlankLines(Math.max(n - 1, 0));
           }
           return;
         }
@@ -6497,11 +6536,13 @@
         const raw = tok.raw || '';
         const trailMatch = raw.match(/\s*$/);
         const trail = trailMatch ? trailMatch[0] : '';
+        const trailingNewlines = newlineCount(trail);
         wrap.dataset.md = raw.slice(0, raw.length - trail.length);
-        wrap.dataset.trail = trail;
-        applyBlankGap(wrap);
+        wrap.dataset.trail = trailingNewlines > 0 ? '\n' : '';
         wrap.dataset.snapHtml = wrap.innerHTML;
         richEl.appendChild(wrap);
+        hasBlock = true;
+        if (trailingNewlines > 0) appendBlankLines(trailingNewlines - 1);
       });
       if (!richEl.querySelector('.wys-block')) {
         const empty = document.createElement('div');
@@ -6511,13 +6552,6 @@
         empty.dataset.trail = '';
         empty.dataset.snapHtml = empty.innerHTML;
         richEl.appendChild(empty);
-      }
-      const leadNewlines = ((richEl.dataset.lead || '').match(/\n/g) || []).length;
-      if (leadNewlines > 0) {
-        const leadSpacer = document.createElement('div');
-        leadSpacer.className = 'wys-blank-lead';
-        leadSpacer.style.setProperty('--lead-blanks', String(Math.min(leadNewlines, 200)));
-        richEl.insertBefore(leadSpacer, richEl.firstChild);
       }
     };
 
