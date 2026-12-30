@@ -11,6 +11,86 @@
     "message": "目次",
     "description": "目次（Table of Contents）のタイトル"
   },
+  "tocCollapse": {
+    "message": "目次を折りたたむ",
+    "description": "サイドバー折りたたみボタンのツールチップ"
+  },
+  "tocExpand": {
+    "message": "目次を展開",
+    "description": "目次呼び出しボタンのツールチップ"
+  },
+  "tocToggleSection": {
+    "message": "このセクションを折りたたむ／展開",
+    "description": "セクション折りたたみボタンのツールチップ"
+  },
+  "tocFloat": {
+    "message": "目次をフロート表示",
+    "description": "フロート表示に切り替える"
+  },
+  "tocDock": {
+    "message": "サイドバーに戻す",
+    "description": "通常のサイドバー表示に戻す"
+  },
+  "tocPin": {
+    "message": "フロート目次をピン留めして展開",
+    "description": "フロート目次を常に展開"
+  },
+  "tocUnpin": {
+    "message": "ピン留め解除（ホバーで展開）",
+    "description": "フロート目次のピン留めを解除"
+  },
+  "tocResize": {
+    "message": "ドラッグで幅を調整、ダブルクリックで自動幅に戻す",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
+  "ctxCopy": {
+    "message": "コピー",
+    "description": "コンテキストメニュー：選択したテキストをコピー"
+  },
+  "ctxSelectAll": {
+    "message": "すべて選択",
+    "description": "コンテキストメニュー：本文をすべて選択"
+  },
+  "ctxShowToc": {
+    "message": "目次を表示",
+    "description": "コンテキストメニュー：目次を表示（サブオプション付き）"
+  },
+  "ctxTocDocked": {
+    "message": "サイドバーに固定",
+    "description": "コンテキストメニュー：目次をサイドバーに固定"
+  },
+  "ctxTocFloatingPinned": {
+    "message": "フローティング（固定）",
+    "description": "コンテキストメニュー：目次をフローティング表示して固定"
+  },
+  "ctxTocFloatingHover": {
+    "message": "ホバーでフローティング表示",
+    "description": "コンテキストメニュー：目次をフローティング表示し、ホバーで展開"
+  },
+  "ctxTocCollapsed": {
+    "message": "目次を隠す",
+    "description": "コンテキストメニュー：目次全体を折りたたむ"
+  },
+  "ctxPrint": {
+    "message": "印刷",
+    "description": "コンテキストメニュー：ページを印刷"
+  },
+  "ctxThemeToDark": {
+    "message": "ダークモードに切り替え",
+    "description": "コンテキストメニュー：ダークモードへ切り替え"
+  },
+  "ctxThemeToLight": {
+    "message": "ライトモードに切り替え",
+    "description": "コンテキストメニュー：ライトモードへ切り替え"
+  },
+  "ctxExportHtml": {
+    "message": "HTMLとしてエクスポート",
+    "description": "コンテキストメニュー：独立したHTMLファイルとしてエクスポート"
+  },
+  "ctxKatex": {
+    "message": "TeX数式",
+    "description": "コンテキストメニュー：KaTeX数式レンダリングの切り替え"
+  },
   "externalLink": {
     "message": "外部リンク: ",
     "description": "外部リンクのツールチップに表示されるプレフィックス"
@@ -155,6 +235,338 @@
     "message": "更新履歴",
     "description": "更新履歴セクションのタイトル"
   },
+  "editorMenuFile": {
+    "message": "ファイル",
+    "description": "v1.6.0 editor UI: editorMenuFile"
+  },
+  "editorMenuEdit": {
+    "message": "編集",
+    "description": "v1.6.0 editor UI: editorMenuEdit"
+  },
+  "editorMenuView": {
+    "message": "表示",
+    "description": "v1.6.0 editor UI: editorMenuView"
+  },
+  "editorMenuSelectAll": {
+    "message": "すべて選択",
+    "description": "v1.6.0 editor UI: editorMenuSelectAll"
+  },
+  "editorParagraphStyle": {
+    "message": "段落スタイル",
+    "description": "v1.6.0 editor UI: editorParagraphStyle"
+  },
+  "editorClearFormat": {
+    "message": "書式のクリア",
+    "description": "v1.6.0 editor UI: editorClearFormat"
+  },
+  "editorListBullet": {
+    "message": "箇条書き",
+    "description": "v1.6.0 editor UI: editorListBullet"
+  },
+  "editorListNumbered": {
+    "message": "番号付きリスト",
+    "description": "v1.6.0 editor UI: editorListNumbered"
+  },
+  "editorIndentIncrease": {
+    "message": "インデントを増やす",
+    "description": "v1.6.0 editor UI: editorIndentIncrease"
+  },
+  "editorIndentDecrease": {
+    "message": "インデントを減らす",
+    "description": "v1.6.0 editor UI: editorIndentDecrease"
+  },
+  "editorTableInsert": {
+    "message": "表を挿入",
+    "description": "v1.6.0 editor UI: editorTableInsert"
+  },
+  "editorTableEdit": {
+    "message": "表を編集",
+    "description": "v1.6.0 editor UI: editorTableEdit"
+  },
+  "editorRowAbove": {
+    "message": "上に行を挿入",
+    "description": "v1.6.0 editor UI: editorRowAbove"
+  },
+  "editorRowBelow": {
+    "message": "下に行を挿入",
+    "description": "v1.6.0 editor UI: editorRowBelow"
+  },
+  "editorColLeft": {
+    "message": "左に列を挿入",
+    "description": "v1.6.0 editor UI: editorColLeft"
+  },
+  "editorColRight": {
+    "message": "右に列を挿入",
+    "description": "v1.6.0 editor UI: editorColRight"
+  },
+  "editorDeleteRow": {
+    "message": "行を削除",
+    "description": "v1.6.0 editor UI: editorDeleteRow"
+  },
+  "editorDeleteColumn": {
+    "message": "列を削除",
+    "description": "v1.6.0 editor UI: editorDeleteColumn"
+  },
+  "editorDeleteTable": {
+    "message": "表を削除",
+    "description": "v1.6.0 editor UI: editorDeleteTable"
+  },
+  "editorStyle1": {
+    "message": "タイトル",
+    "description": "v1.6.0 editor UI: editorStyle1"
+  },
+  "editorStyle2": {
+    "message": "サブタイトル",
+    "description": "v1.6.0 editor UI: editorStyle2"
+  },
+  "editorStyle3": {
+    "message": "見出し",
+    "description": "v1.6.0 editor UI: editorStyle3"
+  },
+  "editorStyle4": {
+    "message": "小見出し",
+    "description": "v1.6.0 editor UI: editorStyle4"
+  },
+  "editorStyle5": {
+    "message": "セクション",
+    "description": "v1.6.0 editor UI: editorStyle5"
+  },
+  "editorStyle6": {
+    "message": "サブセクション",
+    "description": "v1.6.0 editor UI: editorStyle6"
+  },
+  "editorStyleBody": {
+    "message": "本文",
+    "description": "v1.6.0 editor UI: editorStyleBody"
+  },
+  "changelog_1_6_0_a": {
+    "message": "右クリックメニューに「ドキュメントを編集」を追加し、メモ帳風のリッチ編集で Markdown を直接編集可能に（見出し、太字/斜体/取り消し線、インラインコード/コードブロック、リスト、引用、リンク、表、区切り線、元に戻す/やり直す）。「ソースを表示」で Markdown ソース表示に切替",
+    "description": "v1.6.0 編集機能 changelog_1_6_0_a"
+  },
+  "changelog_1_6_0_b": {
+    "message": "初回保存時に現在のファイルを一度選択して許可すると、以降は入力が止まったタイミングで元ファイルへ自動保存（Ctrl+S で即時保存）。書き込み前に拡張側スナップショットを最大3件保持。編集終了時は自動保存してプレビューを更新",
+    "description": "v1.6.0 編集機能 changelog_1_6_0_b"
+  },
+  "changelog_1_6_0_c": {
+    "message": "変更したブロックのみ Markdown を再生成し、未変更ブロック（frontmatter、数式、Mermaid）は原文のまま保持。編集機能はメインページのみ対応（エクスポートHTMLはファイルハンドルを持たないため対象外）",
+    "description": "v1.6.0 編集機能 changelog_1_6_0_c"
+  },
+  "ctxEdit": {
+    "message": "ドキュメントを編集",
+    "description": "v1.6.0 編集機能 ctxEdit"
+  },
+  "ctxViewSource": {
+    "message": "ソースを表示",
+    "description": "v1.6.0 編集機能 ctxViewSource"
+  },
+  "ctxRichView": {
+    "message": "リッチ表示",
+    "description": "v1.6.0 編集機能 ctxRichView"
+  },
+  "ctxExitEdit": {
+    "message": "編集を終了",
+    "description": "v1.6.0 編集機能 ctxExitEdit"
+  },
+  "editorSave": {
+    "message": "保存",
+    "description": "v1.6.0 編集機能 editorSave"
+  },
+  "editorExit": {
+    "message": "編集を終了",
+    "description": "v1.6.0 編集機能 editorExit"
+  },
+  "editorSaved": {
+    "message": "保存済み",
+    "description": "v1.6.0 編集機能 editorSaved"
+  },
+  "editorDirty": {
+    "message": "未保存",
+    "description": "v1.6.0 編集機能 editorDirty"
+  },
+  "editorSaving": {
+    "message": "保存中…",
+    "description": "v1.6.0 編集機能 editorSaving"
+  },
+  "editorUnauthorized": {
+    "message": "保存未許可（保存を押して元ファイルを許可）",
+    "description": "v1.6.0 編集機能 editorUnauthorized"
+  },
+  "editorSaveFailed": {
+    "message": "保存に失敗しました",
+    "description": "v1.6.0 編集機能 editorSaveFailed"
+  },
+  "editorAuthorizing": {
+    "message": "許可待ち…",
+    "description": "v1.6.0 編集機能 editorAuthorizing"
+  },
+  "editorAuthorizingHint": {
+    "message": "ブラウザーのダイアログで「ファイルを編集」または「変更を保存」をクリックしてください",
+    "description": "v1.6.0 編集機能 editorAuthorizingHint"
+  },
+  "editorSaveTimeout": {
+    "message": "保存がタイムアウトしました：ブラウザーのダイアログで「ファイルを編集」または「変更を保存」をクリックして再試行してください",
+    "description": "v1.6.0 編集機能 editorSaveTimeout"
+  },
+  "editorVerifyFailed": {
+    "message": "書き込み検証に失敗しました：ファイルは更新されていません。再試行してください",
+    "description": "v1.6.0 編集機能 editorVerifyFailed"
+  },
+  "editorPermissionDenied": {
+    "message": "書き込みが許可されませんでした。ダイアログで「ファイルを編集」をクリックして再試行してください",
+    "description": "v1.6.0 編集機能 editorPermissionDenied"
+  },
+  "editorPickMismatch": {
+    "message": "選択したファイルが現在のドキュメントと一致しません",
+    "description": "v1.6.0 編集機能 editorPickMismatch"
+  },
+  "editorConflict": {
+    "message": "他のプログラムで変更されています。上書き保存しますか？",
+    "description": "v1.6.0 編集機能 editorConflict"
+  },
+  "editorOverwrite": {
+    "message": "上書き保存",
+    "description": "v1.6.0 編集機能 editorOverwrite"
+  },
+  "editorUnsavedExit": {
+    "message": "未保存の変更があります。編集を終了しますか？",
+    "description": "v1.6.0 編集機能 editorUnsavedExit"
+  },
+  "editorKeepEditing": {
+    "message": "編集を続ける",
+    "description": "v1.6.0 編集機能 editorKeepEditing"
+  },
+  "editorDiscardExit": {
+    "message": "変更を破棄して終了",
+    "description": "v1.6.0 編集機能 editorDiscardExit"
+  },
+  "editorOk": {
+    "message": "OK",
+    "description": "v1.6.0 編集機能 editorOk"
+  },
+  "editorCancel": {
+    "message": "キャンセル",
+    "description": "v1.6.0 編集機能 editorCancel"
+  },
+  "editorLinkPrompt": {
+    "message": "リンクURL",
+    "description": "v1.6.0 編集機能 editorLinkPrompt"
+  },
+  "editorTableHeader": {
+    "message": "見出し",
+    "description": "v1.6.0 編集機能 editorTableHeader"
+  },
+  "editorTableCell": {
+    "message": "内容",
+    "description": "v1.6.0 編集機能 editorTableCell"
+  },
+  "editorH1": {
+    "message": "見出し1",
+    "description": "v1.6.0 編集機能 editorH1"
+  },
+  "editorH2": {
+    "message": "見出し2",
+    "description": "v1.6.0 編集機能 editorH2"
+  },
+  "editorH3": {
+    "message": "見出し3",
+    "description": "v1.6.0 編集機能 editorH3"
+  },
+  "editorParagraph": {
+    "message": "本文",
+    "description": "v1.6.0 編集機能 editorParagraph"
+  },
+  "editorBold": {
+    "message": "太字",
+    "description": "v1.6.0 編集機能 editorBold"
+  },
+  "editorItalic": {
+    "message": "斜体",
+    "description": "v1.6.0 編集機能 editorItalic"
+  },
+  "editorStrike": {
+    "message": "取り消し線",
+    "description": "v1.6.0 編集機能 editorStrike"
+  },
+  "editorInlineCode": {
+    "message": "インラインコード",
+    "description": "v1.6.0 編集機能 editorInlineCode"
+  },
+  "editorCodeBlock": {
+    "message": "コードブロック",
+    "description": "v1.6.0 編集機能 editorCodeBlock"
+  },
+  "editorBulletList": {
+    "message": "箇条書き",
+    "description": "v1.6.0 編集機能 editorBulletList"
+  },
+  "editorNumberedList": {
+    "message": "番号付きリスト",
+    "description": "v1.6.0 編集機能 editorNumberedList"
+  },
+  "editorQuote": {
+    "message": "引用",
+    "description": "v1.6.0 編集機能 editorQuote"
+  },
+  "editorLink": {
+    "message": "リンクを挿入",
+    "description": "v1.6.0 編集機能 editorLink"
+  },
+  "editorTable": {
+    "message": "表を挿入",
+    "description": "v1.6.0 編集機能 editorTable"
+  },
+  "editorHr": {
+    "message": "区切り線を挿入",
+    "description": "v1.6.0 編集機能 editorHr"
+  },
+  "editorUndo": {
+    "message": "元に戻す",
+    "description": "v1.6.0 編集機能 editorUndo"
+  },
+  "editorRedo": {
+    "message": "やり直す",
+    "description": "v1.6.0 編集機能 editorRedo"
+  },
+  "changelog_1_6_0_d": {
+    "message": "編集画面を Windows 11 メモ帳のスタイルに刷新：タブバー、ファイル／編集／表示メニュー、H1 段落スタイルメニュー（タイトル／サブタイトル／見出し／小見出し／セクション／サブセクション／本文）、リストメニュー（箇条書き／番号付き／インデント）、太字／斜体／取り消し線／リンク、表のグリッド選択（表の編集サブメニュー付き）、書式のクリア",
+    "description": "v1.6.0 editor UI changelog_1_6_0_d"
+  },
+  "changelog_1_5_0_a": {
+    "message": "目次パネルが内容とインデントに合わせて幅を自動調整するようになり、長い見出しは自動で折り返し、横スクロールバーが出なくなりました",
+    "description": "v1.5.0変更1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "デスクトップ横向き時に目次パネルの右端をドラッグして幅を自由に変更可能（ドッキング・フローティング両対応）。幅はグローバルに保存され、端をダブルクリックすると自動幅に戻ります",
+    "description": "v1.5.0変更2"
+  },
+  "changelog_1_4_1_a": {
+    "message": "ホバーでフローティング表示モードで、デスクトップ横向き時に画面左端へマウスを移動すると目次が展開されるように対応。メニュー文言「ホバーでフローティング表示」から括孤の説明を削除",
+    "description": "v1.4.1変更1"
+  },
+  "changelog_1_4_0_a": {
+    "message": "右上のエクスポート・印刷・TeX数式・ライト/ダークテーマの各ボタンをカスタム右クリックメニューに統合し、右上のフローティングボタンを廃止",
+    "description": "v1.4.0変更1"
+  },
+  "changelog_1_4_0_b": {
+    "message": "「目次を表示」サブメニューに消えるまでの遅延と透明のブリッジ領域を追加し、マウスを移動しても途中で消えなくなりました",
+    "description": "v1.4.0変更2"
+  },
+  "changelog_1_3_0_a": {
+    "message": "ブラウザ標準のコンテキストメニューを無効化し、統一スタイルのカスタム右クリックメニューを採用。「目次を表示」サブメニューからサイドバー固定・フローティング固定・ホバー表示・目次を隠す状態を切り替え可能",
+    "description": "v1.3.0変更1"
+  },
+  "changelog_1_3_0_b": {
+    "message": "左上の目次呼び出しボタンを、マウスが左上に近づいたときだけ表示し、離れると自動で隠れるように変更（エクスポートHTMLも対応）",
+    "description": "v1.3.0変更2"
+  },
+  "changelog_1_2_0_a": {
+    "message": "目次をセクション単位で折りたためるようになりました。見出しをクリックすると折りたたみ／展開とアンカー移動を同時に行います",
+    "description": "v1.2.0の変更点1"
+  },
+  "changelog_1_2_0_b": {
+    "message": "サイドバーがドッキング／折りたたみ／フロートの三态に対応。タイトルやボタンで折りたたみ・フロート表示に切り替えでき、状態は記憶されます（エクスポートHTMLも対応）",
+    "description": "v1.2.0の変更点2"
+  },
   "changelog_1_1_0_a": {
     "message": "YAMLフロントマターをGitHub風のテーブルで整形表示するように対応",
     "description": "v1.1.0の変更点1"
@@ -174,5 +586,65 @@
   "changelog_1_0_0_a": {
     "message": "初回リリース（GitHubスタイル表示、シンタックスハイライト、Mermaidダイアグラム、KaTeX数式、自動目次、ダークモード、印刷、HTMLエクスポート）",
     "description": "v1.0.0の変更点1"
+  },
+  "editorLinkTitle": {
+    "message": "リンク",
+    "description": "v1.6.0 リンク ダイアログ editorLinkTitle"
+  },
+  "editorLinkTextLabel": {
+    "message": "表示テキスト",
+    "description": "v1.6.0 リンク ダイアログ editorLinkTextLabel"
+  },
+  "editorLinkTextPlaceholder": {
+    "message": "リンク テキスト (省略可)",
+    "description": "v1.6.0 リンク ダイアログ editorLinkTextPlaceholder"
+  },
+  "editorLinkAddressLabel": {
+    "message": "アドレス",
+    "description": "v1.6.0 リンク ダイアログ editorLinkAddressLabel"
+  },
+  "editorLinkAddressPlaceholder": {
+    "message": "既存の Web ページにリンク",
+    "description": "v1.6.0 リンク ダイアログ editorLinkAddressPlaceholder"
+  },
+  "editorLinkInsert": {
+    "message": "挿入",
+    "description": "v1.6.0 リンク ダイアログ editorLinkInsert"
+  },
+  "changelog_1_6_0_e": {
+    "message": "リンク ダイアログを Windows 11 メモ帳風に刷新：タイトル「リンク」、表示テキストとアドレスの 2 入力欄（フォーカス時は下線が青、アドレス未入力時は「挿入」無効）、下部に「挿入／キャンセル」ボタン",
+    "description": "v1.6.0 リンク ダイアログ changelog_1_6_0_e"
+  },
+  "changelog_1_6_0_f": {
+    "message": "修正：自動保存後に編集を終了した際にプレビューが更新されない問題を修正（保存済みなら終了時に新内容を再読み込み）。未保存の変更がある状態でページを閉じる／再読み込みすると確認を表示。未許可のヒントを調整",
+    "description": "v1.6.0 保存リロード修正 changelog_1_6_0_f"
+  },
+  "changelog_1_6_0_g": {
+    "message": "保存の信頼性を修正：書き込み後に読み戻して内容を照合し、更新を確認できた場合のみ「保存済み」と表示。ブラウザーの許可ダイアログ待ちのときは「ファイルを編集」をクリックするよう案内し、タイムアウト時は再試行可能なエラーを表示。保存済みハンドルが現在の文書と一致しない場合は破棄して元ファイルの再選択を促す",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
+  },
+  "changelog_1_6_0_h": {
+    "message": "ファイルを開き直すと書き込み許可の再確認が必要：編集開始時に「保存未許可」と表示し、「保存」を押してブラウザーのダイアログで「ファイルを編集」をクリックすると保存と自動保存が再開されます。許可待ちの間はステータスバーに押すボタンを案内します",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_h"
+  },
+  "changelog_1_6_0_i": {
+    "message": "空行が失われる問題を修正：エディターで Enter で作った空行（段落間・文末）が Markdown ファイルに書き込まれ、読み戻しで検証されるようになりました。文字を入力せず Enter だけを押した場合も空行が保存されます",
+    "description": "v1.6.0 空行保存修复 changelog_1_6_0_i"
+  },
+  "changelog_1_6_0_j": {
+    "message": "プレビューとエディターでもソースファイルの空行を表示するようになりました：段落間で Enter により作られた空行は 1 行分の高さで表示され（エディターを開き直しても表示されます）、保存されるファイル内容は変わりません",
+    "description": "v1.6.0 空行表示修复 changelog_1_6_0_j"
+  },
+  "changelog_1_6_0_k": {
+    "message": "エディターの空行を実際に編集可能な空の段落にしました：空行をクリックしてカーソルを置き、そのまま入力できるようになります（文字の上でしかカーソルを置けませんでした）；編集領域のどこでも I ビームのマウスカーソルが表示されます",
+    "description": "v1.6.0 空行可编辑与光标修复 changelog_1_6_0_k"
+  },
+  "tocEmpty": {
+    "message": "この文書には見出しがないため、目次はありません",
+    "description": "空目录提示 tocEmpty"
+  },
+  "changelog_1_6_0_l": {
+    "message": "修正：見出しがなく目次が無い Markdown 文書でサイドバーを折りたためなかった問題——このような文書でも目次ヘッダーと「目次なし」の案内が表示され、右クリックメニューの折りたたみ・フローティング・ドッキングと左端の呼び出しボタンが通常どおり動作します",
+    "description": "v1.6.0 空目录收起修复 changelog_1_6_0_l"
   }
 }

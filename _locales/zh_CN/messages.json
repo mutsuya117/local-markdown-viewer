@@ -11,6 +11,86 @@
     "message": "目录",
     "description": "目录（Table of Contents）标题"
   },
+  "tocCollapse": {
+    "message": "收起目录",
+    "description": "收起侧栏按钮提示"
+  },
+  "tocExpand": {
+    "message": "展开目录",
+    "description": "唤出目录按钮提示"
+  },
+  "tocToggleSection": {
+    "message": "折叠或展开此章节",
+    "description": "章节折叠按钮提示"
+  },
+  "tocFloat": {
+    "message": "悬浮显示目录",
+    "description": "切换为悬浮目录"
+  },
+  "tocDock": {
+    "message": "停靠回侧栏",
+    "description": "切回停靠侧栏"
+  },
+  "tocPin": {
+    "message": "固定展开悬浮目录",
+    "description": "固定悬浮目录常开"
+  },
+  "tocUnpin": {
+    "message": "取消固定（悬停展开）",
+    "description": "取消固定悬浮目录"
+  },
+  "tocResize": {
+    "message": "拖动调整宽度，双击恢复自动宽度",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
+  "ctxCopy": {
+    "message": "复制",
+    "description": "右键菜单：复制所选文字"
+  },
+  "ctxSelectAll": {
+    "message": "全选",
+    "description": "右键菜单：全选正文"
+  },
+  "ctxShowToc": {
+    "message": "显示目录",
+    "description": "右键菜单：显示目录（含子选项）"
+  },
+  "ctxTocDocked": {
+    "message": "停靠侧栏",
+    "description": "右键菜单：目录停靠在左侧"
+  },
+  "ctxTocFloatingPinned": {
+    "message": "悬浮固定",
+    "description": "右键菜单：目录悬浮并固定展开"
+  },
+  "ctxTocFloatingHover": {
+    "message": "悬浮跟随",
+    "description": "右键菜单：目录悬浮，悬停时展开"
+  },
+  "ctxTocCollapsed": {
+    "message": "收起目录",
+    "description": "右键菜单：收起整个目录"
+  },
+  "ctxPrint": {
+    "message": "打印",
+    "description": "右键菜单：打印页面"
+  },
+  "ctxThemeToDark": {
+    "message": "切换深色模式",
+    "description": "右键菜单：切换到深色模式"
+  },
+  "ctxThemeToLight": {
+    "message": "切换浅色模式",
+    "description": "右键菜单：切换到浅色模式"
+  },
+  "ctxExportHtml": {
+    "message": "导出为 HTML",
+    "description": "右键菜单：导出为独立 HTML 文件"
+  },
+  "ctxKatex": {
+    "message": "TeX 数学公式",
+    "description": "右键菜单：开启或关闭 KaTeX 数学公式渲染"
+  },
   "externalLink": {
     "message": "外部链接：",
     "description": "外部链接工具提示中显示的前缀"
@@ -155,6 +235,338 @@
     "message": "更新历史",
     "description": "更新历史部分的标题"
   },
+  "editorMenuFile": {
+    "message": "文件",
+    "description": "v1.6.0 editor UI: editorMenuFile"
+  },
+  "editorMenuEdit": {
+    "message": "编辑",
+    "description": "v1.6.0 editor UI: editorMenuEdit"
+  },
+  "editorMenuView": {
+    "message": "查看",
+    "description": "v1.6.0 editor UI: editorMenuView"
+  },
+  "editorMenuSelectAll": {
+    "message": "全选",
+    "description": "v1.6.0 editor UI: editorMenuSelectAll"
+  },
+  "editorParagraphStyle": {
+    "message": "段落样式",
+    "description": "v1.6.0 editor UI: editorParagraphStyle"
+  },
+  "editorClearFormat": {
+    "message": "清除格式",
+    "description": "v1.6.0 editor UI: editorClearFormat"
+  },
+  "editorListBullet": {
+    "message": "项目符号列表",
+    "description": "v1.6.0 editor UI: editorListBullet"
+  },
+  "editorListNumbered": {
+    "message": "编号列表",
+    "description": "v1.6.0 editor UI: editorListNumbered"
+  },
+  "editorIndentIncrease": {
+    "message": "增加缩进量",
+    "description": "v1.6.0 editor UI: editorIndentIncrease"
+  },
+  "editorIndentDecrease": {
+    "message": "减少缩进量",
+    "description": "v1.6.0 editor UI: editorIndentDecrease"
+  },
+  "editorTableInsert": {
+    "message": "插入表",
+    "description": "v1.6.0 editor UI: editorTableInsert"
+  },
+  "editorTableEdit": {
+    "message": "编辑表",
+    "description": "v1.6.0 editor UI: editorTableEdit"
+  },
+  "editorRowAbove": {
+    "message": "在上方插入行",
+    "description": "v1.6.0 editor UI: editorRowAbove"
+  },
+  "editorRowBelow": {
+    "message": "在下方插入行",
+    "description": "v1.6.0 editor UI: editorRowBelow"
+  },
+  "editorColLeft": {
+    "message": "在左侧插入列",
+    "description": "v1.6.0 editor UI: editorColLeft"
+  },
+  "editorColRight": {
+    "message": "在右侧插入列",
+    "description": "v1.6.0 editor UI: editorColRight"
+  },
+  "editorDeleteRow": {
+    "message": "删除行",
+    "description": "v1.6.0 editor UI: editorDeleteRow"
+  },
+  "editorDeleteColumn": {
+    "message": "删除列",
+    "description": "v1.6.0 editor UI: editorDeleteColumn"
+  },
+  "editorDeleteTable": {
+    "message": "删除表格",
+    "description": "v1.6.0 editor UI: editorDeleteTable"
+  },
+  "editorStyle1": {
+    "message": "标题",
+    "description": "v1.6.0 editor UI: editorStyle1"
+  },
+  "editorStyle2": {
+    "message": "副标题",
+    "description": "v1.6.0 editor UI: editorStyle2"
+  },
+  "editorStyle3": {
+    "message": "标题",
+    "description": "v1.6.0 editor UI: editorStyle3"
+  },
+  "editorStyle4": {
+    "message": "副标题",
+    "description": "v1.6.0 editor UI: editorStyle4"
+  },
+  "editorStyle5": {
+    "message": "节",
+    "description": "v1.6.0 editor UI: editorStyle5"
+  },
+  "editorStyle6": {
+    "message": "小节",
+    "description": "v1.6.0 editor UI: editorStyle6"
+  },
+  "editorStyleBody": {
+    "message": "正文",
+    "description": "v1.6.0 editor UI: editorStyleBody"
+  },
+  "changelog_1_6_0_a": {
+    "message": "右键面板新增「编辑文档」，可在页面内以记事本式富文本直接编辑 Markdown（标题、加粗/斜体/删除线、行内代码/代码块、列表、引用、链接、表格、分割线、撤销/重做），「查看源码」可切换 Markdown 源码视图",
+    "description": "v1.6.0 编辑功能 changelog_1_6_0_a"
+  },
+  "changelog_1_6_0_b": {
+    "message": "首次保存时选择一次当前文件授权，之后输入停顿自动保存回原文件（Ctrl+S 立即保存），并在写入前留存扩展侧快照（最多 3 份）；退出编辑前自动保存并刷新预览",
+    "description": "v1.6.0 编辑功能 changelog_1_6_0_b"
+  },
+  "changelog_1_6_0_c": {
+    "message": "仅修改过的块会重新生成 Markdown，未改动的块（含 frontmatter、公式、Mermaid）保持原文不变；编辑功能仅主页面支持（导出 HTML 无文件句柄，不参与写回）",
+    "description": "v1.6.0 编辑功能 changelog_1_6_0_c"
+  },
+  "ctxEdit": {
+    "message": "编辑文档",
+    "description": "v1.6.0 编辑功能 ctxEdit"
+  },
+  "ctxViewSource": {
+    "message": "查看源码",
+    "description": "v1.6.0 编辑功能 ctxViewSource"
+  },
+  "ctxRichView": {
+    "message": "所见即所得",
+    "description": "v1.6.0 编辑功能 ctxRichView"
+  },
+  "ctxExitEdit": {
+    "message": "退出编辑",
+    "description": "v1.6.0 编辑功能 ctxExitEdit"
+  },
+  "editorSave": {
+    "message": "保存",
+    "description": "v1.6.0 编辑功能 editorSave"
+  },
+  "editorExit": {
+    "message": "退出编辑",
+    "description": "v1.6.0 编辑功能 editorExit"
+  },
+  "editorSaved": {
+    "message": "已保存",
+    "description": "v1.6.0 编辑功能 editorSaved"
+  },
+  "editorDirty": {
+    "message": "未保存",
+    "description": "v1.6.0 编辑功能 editorDirty"
+  },
+  "editorSaving": {
+    "message": "保存中…",
+    "description": "v1.6.0 编辑功能 editorSaving"
+  },
+  "editorUnauthorized": {
+    "message": "未授权保存（点击保存授权原文件）",
+    "description": "v1.6.0 编辑功能 editorUnauthorized"
+  },
+  "editorSaveFailed": {
+    "message": "保存失败",
+    "description": "v1.6.0 编辑功能 editorSaveFailed"
+  },
+  "editorAuthorizing": {
+    "message": "等待授权…",
+    "description": "v1.6.0 编辑功能 editorAuthorizing"
+  },
+  "editorAuthorizingHint": {
+    "message": "请在浏览器弹窗中点击“修改文件”或“保存更改”",
+    "description": "v1.6.0 编辑功能 editorAuthorizingHint"
+  },
+  "editorSaveTimeout": {
+    "message": "保存超时：请在浏览器弹窗中点击“修改文件”或“保存更改”后重试",
+    "description": "v1.6.0 编辑功能 editorSaveTimeout"
+  },
+  "editorVerifyFailed": {
+    "message": "写入校验失败：文件内容未更新，请重试",
+    "description": "v1.6.0 编辑功能 editorVerifyFailed"
+  },
+  "editorPermissionDenied": {
+    "message": "未获得写入授权，请在弹窗中点击“修改文件”后重试",
+    "description": "v1.6.0 编辑功能 editorPermissionDenied"
+  },
+  "editorPickMismatch": {
+    "message": "所选文件与当前文档不一致，请选择当前文件",
+    "description": "v1.6.0 编辑功能 editorPickMismatch"
+  },
+  "editorConflict": {
+    "message": "文件已被其他程序修改，仍要覆盖保存吗？",
+    "description": "v1.6.0 编辑功能 editorConflict"
+  },
+  "editorOverwrite": {
+    "message": "覆盖保存",
+    "description": "v1.6.0 编辑功能 editorOverwrite"
+  },
+  "editorUnsavedExit": {
+    "message": "有未保存的修改，仍要退出编辑吗？",
+    "description": "v1.6.0 编辑功能 editorUnsavedExit"
+  },
+  "editorKeepEditing": {
+    "message": "继续编辑",
+    "description": "v1.6.0 编辑功能 editorKeepEditing"
+  },
+  "editorDiscardExit": {
+    "message": "放弃修改并退出",
+    "description": "v1.6.0 编辑功能 editorDiscardExit"
+  },
+  "editorOk": {
+    "message": "确定",
+    "description": "v1.6.0 编辑功能 editorOk"
+  },
+  "editorCancel": {
+    "message": "取消",
+    "description": "v1.6.0 编辑功能 editorCancel"
+  },
+  "editorLinkPrompt": {
+    "message": "链接地址",
+    "description": "v1.6.0 编辑功能 editorLinkPrompt"
+  },
+  "editorTableHeader": {
+    "message": "表头",
+    "description": "v1.6.0 编辑功能 editorTableHeader"
+  },
+  "editorTableCell": {
+    "message": "内容",
+    "description": "v1.6.0 编辑功能 editorTableCell"
+  },
+  "editorH1": {
+    "message": "一级标题",
+    "description": "v1.6.0 编辑功能 editorH1"
+  },
+  "editorH2": {
+    "message": "二级标题",
+    "description": "v1.6.0 编辑功能 editorH2"
+  },
+  "editorH3": {
+    "message": "三级标题",
+    "description": "v1.6.0 编辑功能 editorH3"
+  },
+  "editorParagraph": {
+    "message": "正文",
+    "description": "v1.6.0 编辑功能 editorParagraph"
+  },
+  "editorBold": {
+    "message": "加粗",
+    "description": "v1.6.0 编辑功能 editorBold"
+  },
+  "editorItalic": {
+    "message": "斜体",
+    "description": "v1.6.0 编辑功能 editorItalic"
+  },
+  "editorStrike": {
+    "message": "删除线",
+    "description": "v1.6.0 编辑功能 editorStrike"
+  },
+  "editorInlineCode": {
+    "message": "行内代码",
+    "description": "v1.6.0 编辑功能 editorInlineCode"
+  },
+  "editorCodeBlock": {
+    "message": "代码块",
+    "description": "v1.6.0 编辑功能 editorCodeBlock"
+  },
+  "editorBulletList": {
+    "message": "无序列表",
+    "description": "v1.6.0 编辑功能 editorBulletList"
+  },
+  "editorNumberedList": {
+    "message": "有序列表",
+    "description": "v1.6.0 编辑功能 editorNumberedList"
+  },
+  "editorQuote": {
+    "message": "引用",
+    "description": "v1.6.0 编辑功能 editorQuote"
+  },
+  "editorLink": {
+    "message": "插入链接",
+    "description": "v1.6.0 编辑功能 editorLink"
+  },
+  "editorTable": {
+    "message": "插入表格",
+    "description": "v1.6.0 编辑功能 editorTable"
+  },
+  "editorHr": {
+    "message": "插入分割线",
+    "description": "v1.6.0 编辑功能 editorHr"
+  },
+  "editorUndo": {
+    "message": "撤销",
+    "description": "v1.6.0 编辑功能 editorUndo"
+  },
+  "editorRedo": {
+    "message": "重做",
+    "description": "v1.6.0 编辑功能 editorRedo"
+  },
+  "changelog_1_6_0_d": {
+    "message": "编辑界面按 Windows 11 记事本样式重做：标签栏、文件/编辑/查看菜单、H1 段落样式菜单（标题/副标题/节/小节/正文）、列表菜单（项目符号/编号/缩进）、加粗/斜体/删除线/链接/表格网格选择器（含编辑表子菜单）/清除格式",
+    "description": "v1.6.0 editor UI changelog_1_6_0_d"
+  },
+  "changelog_1_5_0_a": {
+    "message": "目录面板自动调节宽度：按目录内容与缩进自适应，过长标题自动换行，不再出现横向滚动条",
+    "description": "v1.5.0更改1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "桌面横版下可拖动目录面板右侧边缘自由调整宽度（停靠与悬浮模式均支持），宽度全局持久保存，双击边缘可恢复自动宽度",
+    "description": "v1.5.0更改2"
+  },
+  "changelog_1_4_1_a": {
+    "message": "悬浮跟随模式支持左侧边缘触发展开：桌面横版下鼠标移动到屏幕左侧即可展开目录；右键子菜单「悬浮跟随」文案移除括号说明",
+    "description": "v1.4.1更改1"
+  },
+  "changelog_1_4_0_a": {
+    "message": "右上角的导出、打印、TeX 数学公式与明暗主题按钮全部集成到自定义右键菜单，右上角不再显示悬浮按钮",
+    "description": "v1.4.0更改1"
+  },
+  "changelog_1_4_0_b": {
+    "message": "「显示目录」子菜单增加消失延迟与透明过渡区域，鼠标移向子菜单时不再提前消失",
+    "description": "v1.4.0更改2"
+  },
+  "changelog_1_3_0_a": {
+    "message": "屏蔽浏览器原生右键菜单，改用统一风格的自定义右键菜单；内置“显示目录”子菜单，可切换停靠侧栏、悬浮固定、悬浮跟随与收起目录状态",
+    "description": "v1.3.0更改1"
+  },
+  "changelog_1_3_0_b": {
+    "message": "左上角目录唤出按钮改为鼠标靠近左上角一定距离时才显示，移开后自动隐藏（导出 HTML 同步支持）",
+    "description": "v1.3.0更改2"
+  },
+  "changelog_1_2_0_a": {
+    "message": "目录支持按章节折叠：点击章节标题可折叠/展开并跳转到对应锚点",
+    "description": "v1.2.0更改1"
+  },
+  "changelog_1_2_0_b": {
+    "message": "侧栏支持停靠/收起/悬浮三种状态，点击标题或按钮可收起目录或切换为悬浮覆盖层，状态自动记忆（导出的 HTML 同步支持）",
+    "description": "v1.2.0更改2"
+  },
   "changelog_1_1_0_a": {
     "message": "支持将YAML前置元数据以GitHub风格的表格进行排版显示",
     "description": "v1.1.0更改1"
@@ -174,5 +586,65 @@
   "changelog_1_0_0_a": {
     "message": "首次发布（GitHub风格显示、语法高亮、Mermaid图表、KaTeX公式、自动目录、深色模式、打印、HTML导出）",
     "description": "v1.0.0更改1"
+  },
+  "editorLinkTitle": {
+    "message": "链接",
+    "description": "v1.6.0 链接弹窗 editorLinkTitle"
+  },
+  "editorLinkTextLabel": {
+    "message": "显示文本消息",
+    "description": "v1.6.0 链接弹窗 editorLinkTextLabel"
+  },
+  "editorLinkTextPlaceholder": {
+    "message": "链接文本(可选)",
+    "description": "v1.6.0 链接弹窗 editorLinkTextPlaceholder"
+  },
+  "editorLinkAddressLabel": {
+    "message": "地址",
+    "description": "v1.6.0 链接弹窗 editorLinkAddressLabel"
+  },
+  "editorLinkAddressPlaceholder": {
+    "message": "链接到现有网页",
+    "description": "v1.6.0 链接弹窗 editorLinkAddressPlaceholder"
+  },
+  "editorLinkInsert": {
+    "message": "插入",
+    "description": "v1.6.0 链接弹窗 editorLinkInsert"
+  },
+  "changelog_1_6_0_e": {
+    "message": "链接对话框按 Windows 11 记事本样式重做：标题「链接」、显示文本消息与地址双输入框（聚焦时底部蓝色下划线，地址为空时「插入」禁用）、底部「插入/取消」按钮",
+    "description": "v1.6.0 链接弹窗 changelog_1_6_0_e"
+  },
+  "changelog_1_6_0_f": {
+    "message": "修复：编辑内容已自动保存后再退出编辑时预览不刷新的问题（退出时若已保存会重新载入新内容）；有未保存修改时关闭或刷新页面会弹出离开确认；未授权提示改为「点击保存授权原文件」",
+    "description": "v1.6.0 保存刷新修复 changelog_1_6_0_f"
+  },
+  "changelog_1_6_0_g": {
+    "message": "修复保存可靠性：写入后读回校验，只有确认文件内容已更新才显示「已保存」；保存卡在浏览器授权弹窗时提示「请在浏览器弹窗中点击“修改文件”」，超时给出明确报错可重试；已存句柄与当前文档内容不一致时自动弃用并要求重新选择原文件",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
+  },
+  "changelog_1_6_0_h": {
+    "message": "重新打开文件后需再次确认写入授权：进入编辑即显示「未授权保存」，点击「保存」并在浏览器弹窗中点击「修改文件」后即可保存并恢复自动保存；等待授权期间状态栏会提示点击哪个按钮",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_h"
+  },
+  "changelog_1_6_0_i": {
+    "message": "修复空行丢失：编辑器里按回车产生的空白行（段落间和末尾）现在会写入原 Markdown 文件并读回校验，不再被自动裁剪；只按回车不输入文字也能保存空白行",
+    "description": "v1.6.0 空行保存修复 changelog_1_6_0_i"
+  },
+  "changelog_1_6_0_j": {
+    "message": "预览与编辑器中也会显示源文件里的空白行：段落之间按回车产生的每个空行都会以一行高度的空白呈现（重新进入编辑器后同样可见），保存的文件内容不变",
+    "description": "v1.6.0 空行显示修复 changelog_1_6_0_j"
+  },
+  "changelog_1_6_0_k": {
+    "message": "编辑器的空行改为真实可编辑的空段落：现在可以直接点击空白行放置光标并输入文字，不再只有字符处才能落光标；编辑区任意位置都显示工字型鼠标光标（I-beam）",
+    "description": "v1.6.0 空行可编辑与光标修复 changelog_1_6_0_k"
+  },
+  "tocEmpty": {
+    "message": "本文档没有标题，暂无目录",
+    "description": "空目录提示 tocEmpty"
+  },
+  "changelog_1_6_0_l": {
+    "message": "修复：没有标题（没有目录）的 Markdown 文档无法收起侧栏的问题——这类文档现在也会显示目录栏标题与「暂无目录」提示，右键菜单的收起目录/悬浮/停靠与左侧唤出按钮均可正常使用",
+    "description": "v1.6.0 空目录收起修复 changelog_1_6_0_l"
   }
 }

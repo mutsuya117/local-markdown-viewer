@@ -11,6 +11,86 @@
     "message": "Table of Contents",
     "description": "Table of Contents title"
   },
+  "tocCollapse": {
+    "message": "Collapse table of contents",
+    "description": "Collapse sidebar button tooltip"
+  },
+  "tocExpand": {
+    "message": "Expand table of contents",
+    "description": "Launcher button tooltip"
+  },
+  "tocToggleSection": {
+    "message": "Collapse or expand this section",
+    "description": "Section toggle button tooltip"
+  },
+  "tocFloat": {
+    "message": "Float table of contents",
+    "description": "Switch to floating sidebar mode"
+  },
+  "tocDock": {
+    "message": "Dock back to sidebar",
+    "description": "Switch back to docked sidebar mode"
+  },
+  "tocPin": {
+    "message": "Pin floating table of contents open",
+    "description": "Pin floating sidebar open"
+  },
+  "tocUnpin": {
+    "message": "Unpin (open on hover)",
+    "description": "Unpin floating sidebar"
+  },
+  "tocResize": {
+    "message": "Drag to resize, double-click to reset auto width",
+    "description": "Resize handle tooltip for TOC sidebar"
+  },
+  "ctxCopy": {
+    "message": "Copy",
+    "description": "Context menu: copy selected text"
+  },
+  "ctxSelectAll": {
+    "message": "Select All",
+    "description": "Context menu: select all content"
+  },
+  "ctxShowToc": {
+    "message": "Show Table of Contents",
+    "description": "Context menu: show TOC with sub-options"
+  },
+  "ctxTocDocked": {
+    "message": "Dock to sidebar",
+    "description": "Context menu: dock TOC sidebar"
+  },
+  "ctxTocFloatingPinned": {
+    "message": "Floating (pinned)",
+    "description": "Context menu: floating TOC pinned open"
+  },
+  "ctxTocFloatingHover": {
+    "message": "Floating on hover",
+    "description": "Context menu: floating TOC opens on hover"
+  },
+  "ctxTocCollapsed": {
+    "message": "Collapse sidebar",
+    "description": "Context menu: collapse the TOC"
+  },
+  "ctxPrint": {
+    "message": "Print",
+    "description": "Context menu: print page"
+  },
+  "ctxThemeToDark": {
+    "message": "Switch to dark mode",
+    "description": "Context menu: switch to dark mode"
+  },
+  "ctxThemeToLight": {
+    "message": "Switch to light mode",
+    "description": "Context menu: switch to light mode"
+  },
+  "ctxExportHtml": {
+    "message": "Export to HTML",
+    "description": "Context menu: export as a standalone HTML file"
+  },
+  "ctxKatex": {
+    "message": "TeX math formulas",
+    "description": "Context menu: toggle KaTeX math rendering"
+  },
   "externalLink": {
     "message": "External link: ",
     "description": "Prefix shown in tooltip for external links"
@@ -155,6 +235,338 @@
     "message": "Changelog",
     "description": "Changelog section title"
   },
+  "editorMenuFile": {
+    "message": "File",
+    "description": "v1.6.0 editor UI: editorMenuFile"
+  },
+  "editorMenuEdit": {
+    "message": "Edit",
+    "description": "v1.6.0 editor UI: editorMenuEdit"
+  },
+  "editorMenuView": {
+    "message": "View",
+    "description": "v1.6.0 editor UI: editorMenuView"
+  },
+  "editorMenuSelectAll": {
+    "message": "Select all",
+    "description": "v1.6.0 editor UI: editorMenuSelectAll"
+  },
+  "editorParagraphStyle": {
+    "message": "Paragraph style",
+    "description": "v1.6.0 editor UI: editorParagraphStyle"
+  },
+  "editorClearFormat": {
+    "message": "Clear formatting",
+    "description": "v1.6.0 editor UI: editorClearFormat"
+  },
+  "editorListBullet": {
+    "message": "Bulleted list",
+    "description": "v1.6.0 editor UI: editorListBullet"
+  },
+  "editorListNumbered": {
+    "message": "Numbered list",
+    "description": "v1.6.0 editor UI: editorListNumbered"
+  },
+  "editorIndentIncrease": {
+    "message": "Increase indent",
+    "description": "v1.6.0 editor UI: editorIndentIncrease"
+  },
+  "editorIndentDecrease": {
+    "message": "Decrease indent",
+    "description": "v1.6.0 editor UI: editorIndentDecrease"
+  },
+  "editorTableInsert": {
+    "message": "Insert table",
+    "description": "v1.6.0 editor UI: editorTableInsert"
+  },
+  "editorTableEdit": {
+    "message": "Edit table",
+    "description": "v1.6.0 editor UI: editorTableEdit"
+  },
+  "editorRowAbove": {
+    "message": "Insert row above",
+    "description": "v1.6.0 editor UI: editorRowAbove"
+  },
+  "editorRowBelow": {
+    "message": "Insert row below",
+    "description": "v1.6.0 editor UI: editorRowBelow"
+  },
+  "editorColLeft": {
+    "message": "Insert column left",
+    "description": "v1.6.0 editor UI: editorColLeft"
+  },
+  "editorColRight": {
+    "message": "Insert column right",
+    "description": "v1.6.0 editor UI: editorColRight"
+  },
+  "editorDeleteRow": {
+    "message": "Delete row",
+    "description": "v1.6.0 editor UI: editorDeleteRow"
+  },
+  "editorDeleteColumn": {
+    "message": "Delete column",
+    "description": "v1.6.0 editor UI: editorDeleteColumn"
+  },
+  "editorDeleteTable": {
+    "message": "Delete table",
+    "description": "v1.6.0 editor UI: editorDeleteTable"
+  },
+  "editorStyle1": {
+    "message": "Title",
+    "description": "v1.6.0 editor UI: editorStyle1"
+  },
+  "editorStyle2": {
+    "message": "Subtitle",
+    "description": "v1.6.0 editor UI: editorStyle2"
+  },
+  "editorStyle3": {
+    "message": "Heading",
+    "description": "v1.6.0 editor UI: editorStyle3"
+  },
+  "editorStyle4": {
+    "message": "Subheading",
+    "description": "v1.6.0 editor UI: editorStyle4"
+  },
+  "editorStyle5": {
+    "message": "Section",
+    "description": "v1.6.0 editor UI: editorStyle5"
+  },
+  "editorStyle6": {
+    "message": "Subsection",
+    "description": "v1.6.0 editor UI: editorStyle6"
+  },
+  "editorStyleBody": {
+    "message": "Body",
+    "description": "v1.6.0 editor UI: editorStyleBody"
+  },
+  "changelog_1_6_0_a": {
+    "message": "The context menu now has Edit document: edit Markdown directly in a Notepad-like rich editor (headings, bold/italic/strikethrough, inline code/code block, lists, quote, link, table, horizontal rule, undo/redo); View source switches to the Markdown source view",
+    "description": "v1.6.0 editing feature changelog_1_6_0_a"
+  },
+  "changelog_1_6_0_b": {
+    "message": "The first save asks you to pick the current file once; after that, pauses in typing auto-save back to the original file (Ctrl+S saves immediately) and extension-side snapshots of previous content are kept (up to 3); exiting the editor auto-saves and refreshes the preview",
+    "description": "v1.6.0 editing feature changelog_1_6_0_b"
+  },
+  "changelog_1_6_0_c": {
+    "message": "Only edited blocks are regenerated as Markdown; untouched blocks (frontmatter, math, Mermaid) stay byte-identical. Editing is available on the main page only (exported HTML has no file handle)",
+    "description": "v1.6.0 editing feature changelog_1_6_0_c"
+  },
+  "ctxEdit": {
+    "message": "Edit document",
+    "description": "v1.6.0 editing feature ctxEdit"
+  },
+  "ctxViewSource": {
+    "message": "View source",
+    "description": "v1.6.0 editing feature ctxViewSource"
+  },
+  "ctxRichView": {
+    "message": "Rich view",
+    "description": "v1.6.0 editing feature ctxRichView"
+  },
+  "ctxExitEdit": {
+    "message": "Exit editing",
+    "description": "v1.6.0 editing feature ctxExitEdit"
+  },
+  "editorSave": {
+    "message": "Save",
+    "description": "v1.6.0 editing feature editorSave"
+  },
+  "editorExit": {
+    "message": "Exit editing",
+    "description": "v1.6.0 editing feature editorExit"
+  },
+  "editorSaved": {
+    "message": "Saved",
+    "description": "v1.6.0 editing feature editorSaved"
+  },
+  "editorDirty": {
+    "message": "Unsaved",
+    "description": "v1.6.0 editing feature editorDirty"
+  },
+  "editorSaving": {
+    "message": "Saving…",
+    "description": "v1.6.0 editing feature editorSaving"
+  },
+  "editorUnauthorized": {
+    "message": "Not authorized (click Save to authorize the file)",
+    "description": "v1.6.0 editing feature editorUnauthorized"
+  },
+  "editorSaveFailed": {
+    "message": "Save failed",
+    "description": "v1.6.0 editing feature editorSaveFailed"
+  },
+  "editorAuthorizing": {
+    "message": "Waiting for permission…",
+    "description": "v1.6.0 editing feature editorAuthorizing"
+  },
+  "editorAuthorizingHint": {
+    "message": "Click “Edit file” or “Save changes” in the browser prompt",
+    "description": "v1.6.0 editing feature editorAuthorizingHint"
+  },
+  "editorSaveTimeout": {
+    "message": "Save timed out: click “Edit file” or “Save changes” in the browser prompt, then try again",
+    "description": "v1.6.0 editing feature editorSaveTimeout"
+  },
+  "editorVerifyFailed": {
+    "message": "Write verification failed: the file was not updated. Please try again.",
+    "description": "v1.6.0 editing feature editorVerifyFailed"
+  },
+  "editorPermissionDenied": {
+    "message": "Write permission denied. Click “Edit file” in the browser prompt, then try again.",
+    "description": "v1.6.0 editing feature editorPermissionDenied"
+  },
+  "editorPickMismatch": {
+    "message": "The selected file does not match this document. Please choose the same file.",
+    "description": "v1.6.0 editing feature editorPickMismatch"
+  },
+  "editorConflict": {
+    "message": "This file was changed by another program. Overwrite anyway?",
+    "description": "v1.6.0 editing feature editorConflict"
+  },
+  "editorOverwrite": {
+    "message": "Overwrite",
+    "description": "v1.6.0 editing feature editorOverwrite"
+  },
+  "editorUnsavedExit": {
+    "message": "You have unsaved changes. Exit editing anyway?",
+    "description": "v1.6.0 editing feature editorUnsavedExit"
+  },
+  "editorKeepEditing": {
+    "message": "Keep editing",
+    "description": "v1.6.0 editing feature editorKeepEditing"
+  },
+  "editorDiscardExit": {
+    "message": "Discard changes and exit",
+    "description": "v1.6.0 editing feature editorDiscardExit"
+  },
+  "editorOk": {
+    "message": "OK",
+    "description": "v1.6.0 editing feature editorOk"
+  },
+  "editorCancel": {
+    "message": "Cancel",
+    "description": "v1.6.0 editing feature editorCancel"
+  },
+  "editorLinkPrompt": {
+    "message": "Link URL",
+    "description": "v1.6.0 editing feature editorLinkPrompt"
+  },
+  "editorTableHeader": {
+    "message": "Header",
+    "description": "v1.6.0 editing feature editorTableHeader"
+  },
+  "editorTableCell": {
+    "message": "Cell",
+    "description": "v1.6.0 editing feature editorTableCell"
+  },
+  "editorH1": {
+    "message": "Heading 1",
+    "description": "v1.6.0 editing feature editorH1"
+  },
+  "editorH2": {
+    "message": "Heading 2",
+    "description": "v1.6.0 editing feature editorH2"
+  },
+  "editorH3": {
+    "message": "Heading 3",
+    "description": "v1.6.0 editing feature editorH3"
+  },
+  "editorParagraph": {
+    "message": "Paragraph",
+    "description": "v1.6.0 editing feature editorParagraph"
+  },
+  "editorBold": {
+    "message": "Bold",
+    "description": "v1.6.0 editing feature editorBold"
+  },
+  "editorItalic": {
+    "message": "Italic",
+    "description": "v1.6.0 editing feature editorItalic"
+  },
+  "editorStrike": {
+    "message": "Strikethrough",
+    "description": "v1.6.0 editing feature editorStrike"
+  },
+  "editorInlineCode": {
+    "message": "Inline code",
+    "description": "v1.6.0 editing feature editorInlineCode"
+  },
+  "editorCodeBlock": {
+    "message": "Code block",
+    "description": "v1.6.0 editing feature editorCodeBlock"
+  },
+  "editorBulletList": {
+    "message": "Bullet list",
+    "description": "v1.6.0 editing feature editorBulletList"
+  },
+  "editorNumberedList": {
+    "message": "Numbered list",
+    "description": "v1.6.0 editing feature editorNumberedList"
+  },
+  "editorQuote": {
+    "message": "Quote",
+    "description": "v1.6.0 editing feature editorQuote"
+  },
+  "editorLink": {
+    "message": "Insert link",
+    "description": "v1.6.0 editing feature editorLink"
+  },
+  "editorTable": {
+    "message": "Insert table",
+    "description": "v1.6.0 editing feature editorTable"
+  },
+  "editorHr": {
+    "message": "Insert horizontal rule",
+    "description": "v1.6.0 editing feature editorHr"
+  },
+  "editorUndo": {
+    "message": "Undo",
+    "description": "v1.6.0 editing feature editorUndo"
+  },
+  "editorRedo": {
+    "message": "Redo",
+    "description": "v1.6.0 editing feature editorRedo"
+  },
+  "changelog_1_6_0_d": {
+    "message": "Redesigned the editor UI after Windows 11 Notepad: tab strip, File/Edit/View menus, H1 paragraph-style menu (Title/Subtitle/Heading/Subheading/Section/Subsection/Body), list menu (bulleted/numbered/indent), bold/italic/strikethrough/link, table grid picker with Edit table submenu, and Clear formatting",
+    "description": "v1.6.0 editor UI changelog_1_6_0_d"
+  },
+  "changelog_1_5_0_a": {
+    "message": "The TOC panel now sizes itself automatically from the headings and indentation, wraps long titles, and no longer shows a horizontal scrollbar",
+    "description": "v1.5.0 change 1"
+  },
+  "changelog_1_5_0_b": {
+    "message": "On desktop landscape screens the right edge of the TOC panel can be dragged to resize (both docked and floating modes); the width is persisted globally, and double-clicking the edge restores auto width",
+    "description": "v1.5.0 change 2"
+  },
+  "changelog_1_4_1_a": {
+    "message": "Floating hover mode now opens when the pointer reaches the left edge on desktop landscape screens; removed the parenthetical hint from the Floating on hover menu label",
+    "description": "v1.4.1 change 1"
+  },
+  "changelog_1_4_0_a": {
+    "message": "The top-right export, print, TeX math, and light/dark theme buttons are now all integrated into the custom context menu; the floating buttons are removed",
+    "description": "v1.4.0 change 1"
+  },
+  "changelog_1_4_0_b": {
+    "message": "The Show Table of Contents submenu now fades out with a delay and an invisible bridge over the gap, so it no longer disappears while the pointer moves toward it",
+    "description": "v1.4.0 change 2"
+  },
+  "changelog_1_3_0_a": {
+    "message": "Replaced the native browser context menu with a unified custom context menu, including a Show Table of Contents submenu to switch between docked, floating pinned, floating hover, and collapsed sidebar states",
+    "description": "v1.3.0 change 1"
+  },
+  "changelog_1_3_0_b": {
+    "message": "The top-left table of contents launcher now appears only when the pointer approaches the top-left corner and hides automatically when it moves away (also supported in exported HTML)",
+    "description": "v1.3.0 change 2"
+  },
+  "changelog_1_2_0_a": {
+    "message": "Table of contents can now be collapsed per section; clicking a section title collapses/expands it and jumps to the anchor",
+    "description": "v1.2.0 change 1"
+  },
+  "changelog_1_2_0_b": {
+    "message": "Sidebar supports docked / collapsed / floating modes; click the title or buttons to collapse or switch to a floating overlay, with state remembered (including exported HTML)",
+    "description": "v1.2.0 change 2"
+  },
   "changelog_1_1_0_a": {
     "message": "Display YAML front matter as a GitHub-style table",
     "description": "v1.1.0 change 1"
@@ -174,5 +586,65 @@
   "changelog_1_0_0_a": {
     "message": "Initial release (GitHub-style rendering, syntax highlighting, Mermaid diagrams, KaTeX math, automatic table of contents, dark mode, printing, HTML export)",
     "description": "v1.0.0 change 1"
+  },
+  "editorLinkTitle": {
+    "message": "Link",
+    "description": "v1.6.0 link dialog editorLinkTitle"
+  },
+  "editorLinkTextLabel": {
+    "message": "Display text",
+    "description": "v1.6.0 link dialog editorLinkTextLabel"
+  },
+  "editorLinkTextPlaceholder": {
+    "message": "Link text (optional)",
+    "description": "v1.6.0 link dialog editorLinkTextPlaceholder"
+  },
+  "editorLinkAddressLabel": {
+    "message": "Address",
+    "description": "v1.6.0 link dialog editorLinkAddressLabel"
+  },
+  "editorLinkAddressPlaceholder": {
+    "message": "Link to an existing web page",
+    "description": "v1.6.0 link dialog editorLinkAddressPlaceholder"
+  },
+  "editorLinkInsert": {
+    "message": "Insert",
+    "description": "v1.6.0 link dialog editorLinkInsert"
+  },
+  "changelog_1_6_0_e": {
+    "message": "Restyled the link dialog after Windows 11 Notepad: Link title, display-text and address fields with a blue underline on focus, Insert disabled until an address is entered, and Insert/Cancel buttons",
+    "description": "v1.6.0 link dialog changelog_1_6_0_e"
+  },
+  "changelog_1_6_0_f": {
+    "message": "Fix: leaving the editor after an autosave now reloads the preview so saved changes show up; closing or reloading with unsaved edits asks for confirmation; clarified the unauthorized-save hint",
+    "description": "v1.6.0 save reload fix changelog_1_6_0_f"
+  },
+  "changelog_1_6_0_g": {
+    "message": "Hardened saving: after writing, the file is read back and verified before showing Saved; when Chrome waits for the write-permission prompt the status tells you to click “Edit file”; timeouts show a clear retryable error; stored handles that no longer match the open document are discarded and you are asked to pick the original file again",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_g"
+  },
+  "changelog_1_6_0_h": {
+    "message": "Reopening a file asks for write permission again: the editor now shows “Not authorized” until you click Save and confirm “Edit file” in the browser prompt, after which autosave resumes; while waiting, the status bar tells you which button to press",
+    "description": "v1.6.0 保存可靠性修复 changelog_1_6_0_h"
+  },
+  "changelog_1_6_0_i": {
+    "message": "Fix lost blank lines: empty lines created with Enter (between paragraphs or at the end) are now written to the markdown file and verified on read-back instead of being trimmed; pressing Enter without typing text now saves blank lines too",
+    "description": "v1.6.0 空行保存修复 changelog_1_6_0_i"
+  },
+  "changelog_1_6_0_j": {
+    "message": "Blank lines in the source file are now shown in the preview and editor: each empty line typed between paragraphs is rendered as a full blank line (and stays visible after reopening the editor), without changing the saved file content",
+    "description": "v1.6.0 空行显示修复 changelog_1_6_0_j"
+  },
+  "changelog_1_6_0_k": {
+    "message": "Blank lines in the editor are now real editable empty paragraphs: you can click a blank line to place the caret and type, instead of only being able to click text; the I-beam mouse cursor is shown everywhere in the editing area",
+    "description": "v1.6.0 空行可编辑与光标修复 changelog_1_6_0_k"
+  },
+  "tocEmpty": {
+    "message": "This document has no headings, so there is no outline",
+    "description": "空目录提示 tocEmpty"
+  },
+  "changelog_1_6_0_l": {
+    "message": "Fix: Markdown documents without headings (and therefore without an outline) could not collapse the sidebar — such documents now show the outline header and a \"no outline\" notice, and collapsing/floating/docking from the context menu plus the left-edge launcher all work normally",
+    "description": "v1.6.0 空目录收起修复 changelog_1_6_0_l"
   }
 }
